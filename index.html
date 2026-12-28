@@ -90,7 +90,11 @@ dialog::backdrop{background:#1a0a05a6}
 footer{background:var(--night);color:#fff;border-radius:30px;padding:clamp(24px,4vw,44px);margin-block:36px 30px;display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:28px}
 footer h2{font-size:28px}footer p{color:#d9c3b8;font-size:15px;margin-top:8px;max-width:34ch}footer h3{font-size:15px;margin-bottom:6px}
 footer a,footer button{display:flex;align-items:center;min-height:44px;padding:0;color:#e9d6cc;text-decoration:none;font-size:15px}
-@media(max-width:900px){.pos,.two{grid-template-columns:minmax(0,1fr)}.cart{position:static}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(min-width:700px){.cart{max-height:max(430px,calc(100dvh - 215px));display:flex;flex-direction:column}.cart>*{flex:none}.cart #lines{flex:0 1 auto;min-height:84px;overflow-y:auto}}
+@media(min-width:1500px){main,.top,footer{width:min(1560px,100% - 80px)}.pos{grid-template-columns:minmax(0,1fr) 410px;gap:30px}.cards{grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:20px}.hero{min-height:500px}.bars{height:260px}}
+@media(min-width:700px) and (max-width:1100px){.pos{grid-template-columns:minmax(0,1fr) 300px;gap:16px}.cart{padding:18px}.cards{grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}.chips button{padding-inline:14px}}
+@media(min-width:700px) and (max-width:900px){.hero svg{left:130px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}#v-reports .two{grid-template-columns:minmax(0,1fr)}nav a{padding-inline:14px}}
+@media(max-width:699px){.pos,.two{grid-template-columns:minmax(0,1fr)}.cart{position:static}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
 nav{position:fixed;bottom:14px;left:12px;right:12px;margin:auto;max-width:480px;z-index:6}nav a{flex:1;padding:8px 4px;font-size:14px}footer{margin-bottom:100px;grid-template-columns:1fr 1fr}footer>div:first-child{grid-column:1/-1}
 #bag.show{display:flex;position:fixed;bottom:86px;left:50%;translate:-50% 0;z-index:5;gap:12px;align-items:center;box-shadow:0 12px 30px #0005}}
 @media(max-width:520px){.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.drink .cap b{font-size:16px}.hero{min-height:570px;align-items:start}.hero svg{top:250px;height:320px}#mlist li{flex-wrap:wrap}#mlist li>div{flex:1 1 75%}}
