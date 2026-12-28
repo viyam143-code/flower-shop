@@ -9,6 +9,7 @@ Website for running the shop: customer ordering, sales, members and points, invo
 - `index.html`: the app (no build step)
 - `cloud.js`: connects the app to Supabase. The two values in it are public by design.
 - `supabase/setup.sql`: database, access rules and customer functions. Run it in the Supabase SQL Editor; it is safe to run again.
+- `photos/`: ready-made menu photos, with sources in `photos/CREDITS.md`
 - `vendor/supabase.js`: supabase-js 2.121.0 (MIT licence)
 
 Never put a Supabase secret or service_role key in this repository.
