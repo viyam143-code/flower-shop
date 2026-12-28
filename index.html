@@ -1,139 +1,122 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Jugo shop manager</title>
-<meta name="claude:search" content="A point of sale and business manager for a small home juice shop. The owner taps drinks to ring up sales, takes cash, card or transfer, logs expenses, edits the menu and cost per cup, counts the cash drawer and reads sales reports. Customers can join as members, earn points and spin a prize wheel. Blush and copper look with dark drink cards and floating pill navigation. Also called a POS, till, cash register or juice bar app.">
+<meta name="claude:search" content="A point of sale and daily manager for a small home juice shop. Managers and sales staff log in with a PIN, tick off a daily task list, ring up drinks, take cash, card or transfer, and count the cash drawer. Managers also track costs, menu, reports and the team. Customers can join as members, earn points and spin a prize wheel. Plain neutral look. Also called a POS, till, cash register or juice bar app.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@1,600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fbece7,#17100e);--card:light-dark(#fff8f5,#241916);--soft:light-dark(#f3dbd3,#36251f);--ink:light-dark(#280d06,#fdeee6);--mute:light-dark(#6b4d44,#cbaea3);--cop:light-dark(#7c3315,#f0a27a);--line:light-dark(#e6c9bf,#463028);--btn:light-dark(#7c3315,#f3b592);--onbtn:light-dark(#fff,#2a0f06);--night:#171211;--peach:#ffe8d6}
+:root{color-scheme:light dark;--bg:light-dark(#f3f3f1,#141413);--card:light-dark(#fff,#1e1e1c);--soft:light-dark(#ebebe7,#2c2c29);--ink:light-dark(#1b1a18,#f2f1ed);--mute:light-dark(#62605a,#a9a79f);--cop:light-dark(#9a3b12,#f09a6c);--line:light-dark(#dfdfd9,#363632);--btn:light-dark(#1b1a18,#f2f1ed);--onbtn:light-dark(#fff,#1b1a18)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-[hidden]{display:none!important}
-html{scroll-padding-top:90px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
-main,.top,footer{width:min(1240px,100% - 32px);margin-inline:auto}
+[hidden]{display:none!important}body.staff .boss{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Hanken Grotesk",system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip}
+main,.top{width:min(1320px,100% - 32px);margin-inline:auto}main{padding-bottom:40px}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none;min-height:44px}
-button:disabled{opacity:.5;cursor:default}
-:focus-visible{outline:3px solid var(--cop);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:2px solid var(--cop);outline-offset:2px}
 h1,h2,h3,p{margin:0}
-h1{font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.035em;font-weight:700}
-h2{font-size:22px;letter-spacing:-.02em;line-height:1.2}
-em{font-family:"Playfair Display",Georgia,serif;font-weight:600;letter-spacing:-.01em}
-h1 em{color:var(--cop)}
+h1{font-size:clamp(26px,3.4vw,34px);line-height:1.1;letter-spacing:-.02em;font-weight:700}
+h2{font-size:17px;line-height:1.3;font-weight:650}
+h3{font-size:14px;font-weight:600;color:var(--mute);margin-top:12px}
 .mute{color:var(--mute);font-size:14px}
-.top{display:flex;align-items:center;justify-content:space-between;padding-block:14px;position:sticky;top:0;z-index:5;pointer-events:none}
-.top>*{pointer-events:auto}
-.logo{font-weight:700;font-size:23px;letter-spacing:-.04em;background:var(--bg);border-radius:99px;padding:4px 12px;margin-left:-12px;max-width:34vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-nav{display:flex;gap:2px;padding:6px;border-radius:99px;background:var(--card);box-shadow:0 10px 30px #5a1f0a2b,inset 0 0 0 1px var(--line)}
-nav a{color:inherit;text-decoration:none;padding:10px 18px;border-radius:99px;font-weight:500;font-size:15px;min-height:44px;display:grid;place-items:center}
-nav a[aria-current]{background:var(--soft);color:var(--cop);font-weight:600}
-.btn{background:var(--btn);color:var(--onbtn);border-radius:99px;padding:10px 22px;font-weight:600}
-.ghost{border-radius:99px;padding:9px 18px;font-weight:600;box-shadow:inset 0 0 0 1px var(--line);background:var(--card)}
-.top .ghost{font-size:15px}
-.head{display:flex;flex-wrap:wrap;gap:14px;align-items:end;justify-content:space-between;margin:22px 0}
-.panel{background:var(--card);border-radius:26px;padding:clamp(18px,2.4vw,28px);box-shadow:0 12px 34px #5a1f0a14}
-.hero{position:relative;border-radius:34px;overflow:hidden;background:var(--night);color:#fff;min-height:430px;display:flex;align-items:center;box-shadow:0 0 0 3px var(--card),0 24px 50px #5a1f0a40;margin-top:8px}
-.hero svg{position:absolute;inset:0;width:100%;height:100%}
-.hero div{position:relative;padding:clamp(22px,5vw,60px);display:grid;gap:12px}
-.hero h1 em{color:var(--peach)}
-.hero strong{font-size:clamp(44px,8vw,76px);line-height:1;letter-spacing:-.05em;font-weight:600}
-.hero .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;padding:0}
-.hero .btn{background:var(--peach);color:#280d06}.hero .ghost{background:#17121199;box-shadow:inset 0 0 0 1px #ffffff80;color:#fff}
-.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:18px 0}
-.kpis .panel{padding:18px 20px}.kpis b{display:block;font-size:clamp(20px,2.7vw,30px);letter-spacing:-.03em;line-height:1.2}
-.two{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;align-items:start;margin-bottom:18px}
-.bars{display:flex;gap:8px;height:210px;margin-top:18px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-block:12px;position:sticky;top:0;z-index:5;background:var(--bg)}
+.logo{font-weight:700;font-size:21px;letter-spacing:-.03em;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#who{flex:none;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.top .right{flex:1;display:flex;justify-content:end}
+nav{display:flex;gap:2px;padding:4px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+nav a{color:var(--mute);text-decoration:none;padding:6px 16px;border-radius:10px;font-weight:600;font-size:15px;min-height:44px;display:grid;place-items:center}
+nav a[aria-current]{background:var(--btn);color:var(--onbtn)}
+.btn{background:var(--btn);color:var(--onbtn);border-radius:10px;padding:10px 20px;font-weight:600;min-height:44px;text-decoration:none;display:inline-grid;place-items:center}
+.ghost{border-radius:10px;padding:9px 16px;font-weight:600;border:1px solid var(--line);background:var(--card)}
+.head{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin:14px 0 18px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,1.8vw,22px)}
+.dash{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;align-items:start}.col{display:grid;gap:16px}
+.big{display:block;font-size:clamp(42px,6vw,60px);line-height:1.05;letter-spacing:-.04em;font-weight:700;margin:2px 0 4px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;border-top:1px solid var(--line);margin-top:18px;padding-top:14px}
+.kpis b{display:block;font-size:20px;line-height:1.3}.panel.kpis{margin:0 0 14px;padding:18px 22px}.panel.kpis b{font-size:26px;letter-spacing:-.02em}
+.two{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;align-items:start;margin-bottom:16px}
+.bars{display:flex;gap:10px;height:170px;margin-top:14px}
 .bars div{flex:1;display:flex;flex-direction:column;justify-content:end;text-align:center;font-size:13px;gap:5px;color:var(--mute)}
-.bars i{background:var(--soft);border-radius:10px;min-height:4px}.bars .on i{background:var(--cop)}
-.bars.many{gap:3px}.bars.many i{border-radius:4px}.bars.many span{font-size:0}
-.list{list-style:none;margin:10px 0 0;padding:0}
-.list li{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--line)}
+.bars i{background:light-dark(#cfcec8,#4a4a45);border-radius:4px 4px 0 0;min-height:2px}.bars .on i{background:var(--cop)}
+.bars.many{gap:3px}.bars.many span{font-size:0}
+.list{list-style:none;margin:8px 0 0;padding:0}
+.list li{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
 .list li:first-child{border:0}.list li>div{flex:1;overflow-wrap:anywhere}.list b{font-weight:600}
 .void{opacity:.55;text-decoration:line-through}
 .small{font-size:14px;font-weight:600;color:var(--cop);padding:0 8px}
-.meter{height:7px;border-radius:9px;background:var(--soft);margin-top:6px;overflow:hidden}.meter i{display:block;height:100%;background:var(--cop);border-radius:9px}
-label{display:grid;gap:5px;font-size:14px;font-weight:500}
-input,select,textarea{width:100%;min-height:48px;border:1px solid var(--line);background:var(--bg);border-radius:14px;padding:10px 14px;font-size:16px}
-input[type=color]{padding:5px}
+.meter{height:6px;border-radius:9px;background:var(--soft);margin-top:6px;overflow:hidden}.meter i{display:block;height:100%;background:var(--cop)}
+.task{display:flex;align-items:center;gap:4px}.task label{flex:1;display:flex;align-items:center;gap:12px;min-height:46px;font-size:16px;font-weight:400;cursor:pointer;overflow-wrap:anywhere}
+.task input{appearance:none;width:24px;height:24px;min-height:24px;flex:none;border:2px solid var(--mute);border-radius:7px;padding:0;background:var(--card) center/16px no-repeat;cursor:pointer}
+.task input:checked{border-color:var(--cop);background-color:var(--cop);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3.2 3L13 4.5' fill='none' stroke='white' stroke-width='2.4'/%3E%3C/svg%3E")}
+.task .d{color:var(--mute);text-decoration:line-through}.task button{width:44px;color:var(--mute);font-size:20px}
+#taskform .btn{flex:none;padding-inline:16px}#taskform select{text-overflow:ellipsis}.task label{padding-block:7px;line-height:1.3}#taskform{border-top:1px solid var(--line);margin-top:12px;padding-top:14px;gap:10px}
+label{display:grid;gap:5px;font-size:14px;font-weight:600}
+input,select,textarea{width:100%;min-height:46px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:9px 12px;font-size:16px;font-weight:400}
 form,.stack{display:grid;gap:14px}.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.chips button{border-radius:99px;padding:8px 16px;font-weight:500;font-size:15px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line)}
-.chips button[aria-pressed=true]{background:var(--btn);color:var(--onbtn);box-shadow:none}
-.pos{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:22px;align-items:start}
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:16px;margin-top:16px}
-.drink{position:relative;overflow:hidden;border-radius:26px;background:var(--night);color:#fff;aspect-ratio:4/5;padding:0;text-align:left;box-shadow:0 0 0 2px var(--card),0 14px 28px #5a1f0a33}
-.drink svg.art{position:absolute;inset:0;width:100%;height:100%;transition:transform .35s}
-.drink::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 45%,#120c0af2 82%)}
-.drink .tag{position:absolute;top:14px;left:14px;z-index:1;font-size:13px;padding:3px 12px;border-radius:99px;background:#17121180;box-shadow:inset 0 0 0 1px #ffffff66}
-.drink .cap{position:absolute;inset:auto 16px 15px;z-index:1;display:grid;gap:2px}
-.drink .cap b{font-size:19px;line-height:1.15;letter-spacing:-.02em;padding-right:40px}.drink .cap span{font-size:14px;color:#f5ddd0}
-.drink .ing{max-height:0;opacity:0;overflow:hidden;transition:.3s}
-.drink .go{position:absolute;right:14px;bottom:15px;z-index:2;width:38px;height:38px;border-radius:50%;background:var(--peach);color:#280d06;display:grid;place-items:center;font-size:23px;line-height:1}
-.drink:focus-visible .ing{max-height:70px;opacity:1}
-@media(hover:hover){.drink:hover:not(:disabled) .ing{max-height:70px;opacity:1}.drink:hover:not(:disabled){box-shadow:0 0 0 2px #d9824f,0 18px 34px #5a1f0a55}.drink:hover:not(:disabled) .art{transform:scale(1.05)}}
-.drink:disabled{opacity:.6;filter:saturate(.3)}
-.cart{position:sticky;top:88px}
-.total{display:flex;justify-content:space-between;align-items:baseline;font-size:17px;font-weight:600;border-top:1px solid var(--line);padding-top:14px}.total b{font-size:32px;letter-spacing:-.04em}
-.qty{display:flex;align-items:center;gap:4px}.qty button{width:44px;border-radius:50%;background:var(--soft);font-size:20px}.qty b{min-width:26px;text-align:center}
-.empty{text-align:center;padding:clamp(28px,6vw,60px) 20px;display:grid;gap:12px;justify-items:center;grid-column:1/-1}
-.skel{background:var(--soft);border-radius:26px;aspect-ratio:4/5;animation:p 1.3s infinite alternate}@keyframes p{to{opacity:.45}}
-dialog{border:0;border-radius:28px;background:var(--card);color:var(--ink);width:min(480px,100% - 24px);padding:24px;max-height:90dvh;overflow:auto;box-shadow:0 30px 80px #0008}
-dialog::backdrop{background:#1a0a05a6}
+.chips button{border-radius:10px;padding:8px 15px;font-weight:600;font-size:15px;background:var(--card);border:1px solid var(--line)}
+.chips button[aria-pressed=true]{background:var(--btn);color:var(--onbtn);border-color:var(--btn)}
+.pos{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:18px;align-items:start}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:12px;margin-top:14px}
+.drink{overflow:hidden;border-radius:14px;background:var(--card);border:1px solid var(--line);padding:0;text-align:left;display:flex;flex-direction:column}
+.drink .pic{display:block;background:color-mix(in srgb,var(--c) 15%,var(--card));height:112px;width:100%}.drink .art{width:100%;height:100%;display:block}
+.drink .cap{padding:10px 13px 13px;display:grid;gap:1px;flex:1;align-content:start;width:100%}.drink .cap b{font-size:16px;line-height:1.25;font-weight:650}.drink .ing{font-size:13px;color:var(--mute);line-height:1.3}.drink .pr{font-weight:600;font-size:15px;margin-top:4px}
+.drink:active{background:var(--soft)}@media(hover:hover){.drink:hover:not(:disabled){border-color:var(--ink)}}
+.drink:disabled .pic{filter:grayscale(1)}
+.cart{position:sticky;top:80px}
+.total{display:flex;justify-content:space-between;align-items:baseline;font-size:16px;font-weight:600;border-top:1px solid var(--line);padding-top:12px}.total b{font-size:32px;letter-spacing:-.03em}
+.qty{display:flex;align-items:center;gap:4px}.qty button{width:44px;border-radius:10px;background:var(--soft);font-size:20px}.qty b{min-width:26px;text-align:center}
+.empty{text-align:center;padding:36px 20px;display:grid;gap:12px;justify-items:center;grid-column:1/-1}
+.skel{background:var(--soft);border-radius:14px;height:200px}
+dialog{border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);width:min(480px,100% - 24px);padding:22px;max-height:90dvh;overflow:auto}
+dialog::backdrop{background:#0009}dialog h2{font-size:20px}
 .acts{display:flex;gap:10px;justify-content:end;flex-wrap:wrap}
 .check{display:flex;align-items:center;gap:10px;min-height:44px}.check input{width:22px;min-height:22px;accent-color:var(--cop)}
 .sizes{display:grid;grid-template-columns:70px 1fr 1fr;gap:8px;align-items:center;font-size:14px}
-#note{background:var(--soft);border-radius:16px;padding:12px 18px;margin-top:6px}
-#toast{position:fixed;left:50%;bottom:96px;translate:-50% 0;background:var(--night);color:#fff;border-radius:99px;padding:6px 10px 6px 22px;display:flex;align-items:center;gap:8px;z-index:20;box-shadow:0 12px 30px #0006;width:max-content;max-width:calc(100% - 24px);min-height:48px}
-#toast button{color:#ffc7a6;font-weight:600;padding:0 12px}
+#note{background:var(--soft);border-radius:10px;padding:10px 16px;margin-top:4px;font-size:15px}
+#toast{position:fixed;left:50%;bottom:92px;translate:-50% 0;background:#1b1a18;color:#fff;border:1px solid #55534d;border-radius:12px;padding:4px 8px 4px 18px;display:flex;align-items:center;gap:8px;z-index:20;width:max-content;max-width:calc(100% - 24px);min-height:48px}
+#toast button{color:#ffb48f;font-weight:600;padding:0 12px;flex:none}
 #bag{display:none}
-.club{background:var(--night);color:#fff;text-align:center;display:grid;gap:14px;justify-items:center}.club p{color:#ecd5c8}
-.wheel{position:relative;width:min(300px,100%);aspect-ratio:1}.wheel svg{width:100%;height:100%;display:block}.wheel::before{content:"";position:absolute;z-index:1;left:50%;top:-6px;translate:-50% 0;border:13px solid transparent;border-top:24px solid var(--peach);border-bottom:0;filter:drop-shadow(0 2px 2px #0008)}
-#spin{background:var(--night);color:#fff;text-align:center}#spin .stack{justify-items:center}#spin .btn{background:var(--peach);color:#280d06}#spin p{color:#ecd5c8;min-height:24px}#spin .small{color:#ffc7a6}#w-out{font-size:28px;min-height:36px;line-height:1.2}
+.club{display:grid;gap:12px;justify-items:center;text-align:center}
+.wheel{position:relative;width:min(280px,100%);aspect-ratio:1}.wheel svg{width:100%;height:100%;display:block}.wheel::before{content:"";position:absolute;z-index:1;left:50%;top:-6px;translate:-50% 0;border:12px solid transparent;border-top:22px solid var(--ink);border-bottom:0}
+#spin{text-align:center}#spin .stack{justify-items:center}#w-out{font-size:24px;font-weight:650;min-height:34px;line-height:1.3}
 #memrow .ghost{width:100%}#memrow{display:grid;gap:8px}#memrow .on{background:var(--btn);color:var(--onbtn)}
 .mem{flex-wrap:wrap}.mem>div:first-child{flex:1 1 190px}
-footer{background:var(--night);color:#fff;border-radius:30px;padding:clamp(24px,4vw,44px);margin-block:36px 30px;display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:28px}
-footer h2{font-size:28px}footer p{color:#d9c3b8;font-size:15px;margin-top:8px;max-width:34ch}footer h3{font-size:15px;margin-bottom:6px}
-footer a,footer button{display:flex;align-items:center;min-height:44px;padding:0;color:#e9d6cc;text-decoration:none;font-size:15px}
-@media(min-width:700px){.cart{max-height:max(430px,calc(100dvh - 215px));display:flex;flex-direction:column}.cart>*{flex:none}.cart #lines{flex:0 1 auto;min-height:84px;overflow-y:auto}}
-@media(min-width:1500px){main,.top,footer{width:min(1560px,100% - 80px)}.pos{grid-template-columns:minmax(0,1fr) 410px;gap:30px}.cards{grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:20px}.hero{min-height:500px}.bars{height:260px}}
-@media(min-width:700px) and (max-width:1100px){.pos{grid-template-columns:minmax(0,1fr) 300px;gap:16px}.cart{padding:18px}.cards{grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}.chips button{padding-inline:14px}}
-@media(min-width:700px) and (max-width:900px){.hero svg{left:130px;-webkit-mask:linear-gradient(90deg,#0000,#000 50%);mask:linear-gradient(90deg,#0000,#000 50%)}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}#v-reports .two{grid-template-columns:minmax(0,1fr)}nav a{padding-inline:11px}}
-@media(max-width:699px){.pos,.two{grid-template-columns:minmax(0,1fr)}.cart{position:static}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
-nav{position:fixed;bottom:14px;left:12px;right:12px;margin:auto;max-width:480px;z-index:6}nav a{flex:1 1 auto;padding:8px 3px;font-size:clamp(13px,3.6vw,14px)}footer{margin-bottom:100px;grid-template-columns:1fr 1fr}footer>div:first-child{grid-column:1/-1}
-#bag.show{display:flex;position:fixed;bottom:86px;left:50%;translate:-50% 0;z-index:5;gap:12px;align-items:center;box-shadow:0 12px 30px #0005}}
-@media(max-width:520px){.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.drink .cap b{font-size:16px}.hero{min-height:570px;align-items:start}.hero svg{top:250px;height:320px}#mlist li{flex-wrap:wrap}#mlist li>div{flex:1 1 75%}}
+#lock{min-height:100dvh;display:grid;place-items:center;padding:24px 16px}#lock>div{width:min(380px,100%);display:grid;gap:18px}
+#people{display:grid;gap:8px}#people button{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:60px;padding:10px 18px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-weight:600;font-size:17px;text-align:left}
+#pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#pad button{min-height:62px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:23px;font-weight:600}#pad button:active{background:var(--soft)}
+#pin{text-align:center;font-size:28px;letter-spacing:.4em;min-height:58px}
+.err{color:light-dark(#b3261e,#ff9d94);font-size:15px;min-height:22px}
+@media(min-width:700px){.cart{max-height:max(430px,calc(100dvh - 205px));display:flex;flex-direction:column}.cart>*{flex:none}.cart #lines{flex:0 1 auto;min-height:84px;overflow-y:auto}}
+@media(min-width:1500px){main,.top{width:min(1560px,100% - 80px)}.pos{grid-template-columns:minmax(0,1fr) 410px}.cards{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}.drink .pic{height:140px}.bars{height:220px}}
+@media(min-width:700px) and (max-width:1100px){.pos{grid-template-columns:minmax(0,1fr) 300px;gap:14px}.cart{padding:16px}.cards{grid-template-columns:repeat(auto-fill,minmax(145px,1fr))}.chips button{padding-inline:12px}}
+@media(min-width:700px) and (max-width:900px){.dash,.two{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.col{gap:12px}#v-today .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}#v-reports .two{grid-template-columns:minmax(0,1fr)}nav a{padding-inline:10px;font-size:14px}.bars{gap:6px}#who{max-width:110px}}
+@media(max-width:699px){.pos,.two,.dash{grid-template-columns:minmax(0,1fr)}.col{display:contents}.o1{order:1}.o2{order:2}.o3{order:3}.o4{order:4}.o5{order:5}.o6{order:6}.o7{order:7}.cart{position:static}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}main{padding-bottom:110px}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:6;border-radius:0;border-width:1px 0 0;padding:6px 6px max(6px,env(safe-area-inset-bottom))}nav a{flex:1 1 auto;padding:8px 3px;font-size:clamp(13px,3.6vw,14px)}
+#bag.show{display:block;position:fixed;bottom:70px;left:16px;right:16px;z-index:5}#toast{bottom:128px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}#mlist li{flex-wrap:wrap}#mlist li>div{flex:1 1 75%}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
-<header class="top"><span class="logo" data-shop>Jugo.</span>
-<nav aria-label="Main"><a href="#today">Today</a><a href="#sell">Sell</a><a href="#costs">Costs</a><a href="#menu">Menu</a><a href="#members">Members</a><a href="#reports">Reports</a></nav>
-<button class="ghost" data-act="settings">Shop setup</button></header>
+<div id="lock"><div id="l-first" hidden><div><h1 data-shop>Jugo</h1><p class="mute" style="margin-top:6px">Create the manager login first. You can add sales staff after this.</p></div><form id="firstform"><label>Your name<input id="o-name" required maxlength="30" autocomplete="off"></label><div class="pair"><label>4-digit PIN<input id="o-pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required autocomplete="new-password"></label><label>PIN again<input id="o-pin2" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required autocomplete="new-password"></label></div><p class="err" id="o-err" role="alert"></p><button class="btn">Create manager login</button></form></div>
+<div id="l-who" hidden><div><h1 data-shop>Jugo</h1><p class="mute" style="margin-top:6px">Who’s working?</p></div><div id="people"></div></div>
+<div id="l-pin" hidden><h1 id="l-name"></h1><label>PIN<input id="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off"></label><p class="err" id="l-err" role="alert"></p><div id="pad"></div><button class="small" data-act="backlock">Not you? Go back</button></div>
+<p class="mute" id="l-wait">Opening your shop…</p></div>
+<div id="app" hidden><header class="top"><span class="logo" data-shop>Jugo</span>
+<nav aria-label="Main"><a href="#today">Today</a><a href="#sell">Sell</a><a href="#costs" class="boss">Costs</a><a href="#menu">Menu</a><a href="#members">Members</a><a href="#reports" class="boss">Reports</a></nav>
+<div class="right"><button class="ghost" id="who" data-act="account"></button></div></header>
 <main>
-<p id="note" role="status">Opening your shop…</p>
+<p id="note" role="status" hidden></p>
 <section id="v-today">
-<div class="hero">
-<svg viewBox="0 0 1200 460" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><defs>
-<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#1b1413"/><stop offset=".55" stop-color="#7a3a23"/><stop offset="1" stop-color="#f0a070"/></linearGradient>
-<linearGradient id="fade"><stop stop-color="#171211"/><stop offset=".62" stop-color="#171211" stop-opacity="0"/></linearGradient>
-<linearGradient id="mist" x2="0" y2="1"><stop stop-color="#ffd9c2" stop-opacity="0"/><stop offset="1" stop-color="#ffd9c2" stop-opacity=".55"/></linearGradient></defs>
-<rect width="1200" height="460" fill="url(#sky)"/>
-<g id="sun" transform="translate(905 235)"><circle r="150" fill="#e8701f"/><circle r="138" fill="#ffe3bd"/><g id="segs" fill="#ff9736"></g></g>
-<path d="M400 460Q580 300 690 330L800 240 860 285 1000 130 1080 215 1200 160V460Z" fill="#43231b"/>
-<path d="M1000 130L958 177 975 172 984 190 1000 174 1016 194 1026 176 1048 186 1046 179Z" fill="#ffdcc4"/><path d="M800 240L768 266 783 263 795 276 807 263 820 270 829 262Z" fill="#ffcdb0"/>
-<rect y="250" width="1200" height="210" fill="url(#mist)"/>
-<path d="M400 460Q600 350 760 390T1010 340 1200 330V460Z" fill="#2a1712"/><path d="M640 460Q860 400 1200 410V460Z" fill="#150d0b"/>
-<rect width="1200" height="460" fill="url(#fade)"/></svg>
-<div><h1><span id="greet">Good morning</span>, <em data-shop>Jugo.</em></h1><p>Sales today</p><strong id="hsales">0</strong><p id="hsub">No sales yet today</p>
-<div class="row"><a class="btn" href="#sell" style="text-decoration:none">New sale</a><button class="ghost" data-act="gocosts">Add expense</button></div></div></div>
-<div class="kpis" id="kpis"></div>
-<div class="two"><div class="panel"><h2>Last 7 days</h2><div class="bars" id="week"></div></div>
-<div class="panel"><h2>Best sellers today</h2><ul class="list" id="best"></ul></div></div>
-<div class="two"><div class="panel"><h2>Today’s sales</h2><ul class="list" id="todaysales"></ul></div>
-<form class="panel" id="drawer"><h2>Close the cash drawer</h2><p class="mute">Starting cash, plus cash sales, minus expenses paid from the drawer.</p>
-<div class="pair"><label>Starting cash<input id="d-float" type="number" min="0" step="any" inputmode="decimal" required></label><label>Cash counted<input id="d-count" type="number" min="0" step="any" inputmode="decimal" required></label></div>
-<p id="d-out" role="status"></p><button class="btn">Save count</button></form></div>
+<div class="head"><h1 id="date"></h1><div class="acts"><button class="ghost boss" data-act="gocosts">Add expense</button><a class="btn" href="#sell">New sale</a></div></div>
+<div class="dash"><div class="col"><div class="panel o1"><h2>Sales today</h2><strong class="big" id="hsales"></strong><p class="mute" id="hsub"></p><div class="kpis" id="kpis"></div></div>
+<div class="panel o4 boss"><h2>Last 7 days</h2><div class="bars" id="week"></div></div>
+<div class="panel o5"><h2>Today’s sales</h2><ul class="list" id="todaysales"></ul></div></div>
+<div class="col"><div class="panel o3" id="attn" hidden><h2>Needs attention</h2><ul class="list" id="attnlist"></ul></div>
+<div class="panel o2"><div style="display:flex;justify-content:space-between;gap:10px"><h2>Today’s tasks</h2><span class="mute" id="t-count"></span></div><div class="meter" id="t-meter"><i></i></div><div id="tasks"></div>
+<form id="taskform"><input id="t-name" maxlength="90" required placeholder="Add a task" aria-label="New task"><div style="display:flex;gap:8px"><select id="t-when" aria-label="When"><option>Opening</option><option selected>During the day</option><option>Closing</option></select><select id="t-rep" aria-label="How often"><option value="once">Just once</option><option value="daily">Every day</option></select><button class="btn">Add</button></div></form></div>
+<form class="panel o6" id="drawer"><h2>Count the cash drawer</h2><p class="mute">Starting cash, plus cash sales, minus expenses paid from the drawer.</p><div class="pair"><label>Starting cash<input id="d-float" type="number" min="0" step="any" inputmode="decimal" required></label><label>Cash counted<input id="d-count" type="number" min="0" step="any" inputmode="decimal" required></label></div><p id="d-out" role="status"></p><button class="btn">Save count</button></form>
+<div class="panel o7"><h2>Best sellers today</h2><ul class="list" id="best"></ul></div></div></div>
 </section>
-<section id="v-sell" hidden><div class="head"><h1>New <em>sale</em></h1><input id="q" type="search" placeholder="Search drinks" aria-label="Search drinks" style="max-width:260px"></div>
+<section id="v-sell" hidden><div class="head"><h1>New sale</h1><input id="q" type="search" placeholder="Search drinks" aria-label="Search drinks" style="max-width:260px"></div>
 <div class="pos"><div><div class="chips" id="cats"></div><div class="cards" id="cards"></div></div>
 <aside class="panel cart stack" id="cart"><div style="display:flex;justify-content:space-between;align-items:center"><h2>Order</h2><button class="small" data-act="clear">Clear</button></div><ul class="list" id="lines" style="margin:0"></ul>
 <div id="memrow"></div><div class="total"><span>Total</span><b id="tot">0</b></div>
@@ -141,22 +124,24 @@ nav{position:fixed;bottom:14px;left:12px;right:12px;margin:auto;max-width:480px;
 <label id="cashbox">Cash received<input id="got" type="number" min="0" step="any" inputmode="decimal"></label><p id="chg" role="status"></p>
 <button class="btn" id="done" data-act="charge">Complete sale</button></aside></div>
 <button class="btn" id="bag" data-act="bag"></button></section>
-<section id="v-costs" hidden><div class="head"><h1>Shop <em>costs</em></h1></div>
+<section id="v-costs" hidden><div class="head"><h1>Shop costs</h1></div>
 <div class="two"><div class="panel"><h2>Recent expenses</h2><ul class="list" id="exps"></ul></div>
 <form class="panel" id="expform"><h2>Add expense</h2><label>What did you buy?<input id="e-name" required maxlength="80" placeholder="Oranges, 10 kg"></label>
 <div class="pair"><label>Amount<input id="e-amt" type="number" min="0.01" step="any" inputmode="decimal" required></label><label>Type<select id="e-cat"><option>Fruit</option><option>Cups and straws</option><option>Ice</option><option>Equipment</option><option>Utilities</option><option>Permits</option><option>Other</option></select></label></div>
 <div class="pair"><label>Date (blank is today)<input id="e-day" type="date"></label><label>Paid from<select id="e-pay"><option>Cash drawer</option><option>Card or bank</option></select></label></div>
 <button class="btn">Save expense</button></form></div></section>
-<section id="v-menu" hidden><div class="head"><h1>Your <em>menu</em></h1><button class="btn" data-act="newdrink">Add drink</button></div><div class="panel"><ul class="list" id="mlist"></ul></div></section>
-<section id="v-members" hidden><div class="head"><h1>Your <em>members</em></h1><button class="btn" data-act="join">New member</button></div>
+<section id="v-menu" hidden><div class="head"><h1>Your menu</h1><button class="btn boss" data-act="newdrink">Add drink</button></div><div class="panel"><ul class="list" id="mlist"></ul></div></section>
+<section id="v-members" hidden><div class="head"><h1>Your members</h1><button class="btn" data-act="join">New member</button></div>
 <div class="two"><div class="panel stack"><input id="mq" type="search" placeholder="Search by name or phone" aria-label="Search members"><ul class="list" id="memlist" style="margin:0"></ul></div>
 <div class="panel club"><h2>The prize wheel</h2><div class="wheel" id="w-demo" aria-hidden="true"></div><p id="rules"></p></div></div></section>
-<section id="v-reports" hidden><div class="head"><h1>Sales <em>reports</em></h1><div class="chips" id="range"><button data-range="7">7 days</button><button data-range="30">30 days</button><button data-range="90">90 days</button></div></div>
-<div class="kpis" id="rkpis"></div><p class="mute" id="rnote" style="margin-bottom:18px"></p>
+<section id="v-reports" hidden><div class="head"><h1>Sales reports</h1><div class="chips" id="range"><button data-range="7">7 days</button><button data-range="30">30 days</button><button data-range="90">90 days</button></div></div>
+<div class="panel kpis" id="rkpis"></div><p class="mute" id="rnote" style="margin-bottom:18px"></p>
 <div class="two"><div class="panel"><h2>Sales by day</h2><div class="bars" id="rbars"></div><p class="mute" id="raxis" style="margin-top:8px"></p></div><div class="panel"><h2>Drinks by profit</h2><ul class="list" id="rbest"></ul></div></div>
-<div class="two"><div class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2>Sales history</h2><button class="ghost" data-act="csv">Copy for spreadsheet</button></div><ul class="list" id="rsales"></ul></div><div class="panel"><h2>Where the money went</h2><ul class="list" id="rexp"></ul></div></div></section>
+<div class="panel" style="margin-bottom:16px"><h2>Sales by person</h2><ul class="list" id="rby"></ul></div><div class="two"><div class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2>Sales history</h2><button class="ghost" data-act="csv">Copy for spreadsheet</button></div><ul class="list" id="rsales"></ul></div><div class="panel"><h2>Where the money went</h2><ul class="list" id="rexp"></ul></div></div></section>
 </main>
-<footer><div><h2 data-shop>Jugo.</h2><p>Sales, costs and menu for your home juice shop.</p></div><div><h3>Every day</h3><a href="#sell">New sale</a><a href="#costs">Add expense</a><a href="#today">Close the drawer</a></div><div><h3>Manage</h3><a href="#menu">Menu and prices</a><a href="#members">Members</a><a href="#reports">Reports</a><button data-act="settings">Shop setup</button></div></footer>
+</div>
+<dialog id="account" aria-labelledby="a-t"><div class="stack"><div><h2 id="a-t"></h2><p class="mute" id="a-role"></p></div><button class="btn" data-act="lock">Lock or switch user</button><button class="ghost boss" data-act="team">Team and logins</button><button class="ghost boss" data-act="settings">Shop setup</button><button class="small" data-act="close">Close</button></div></dialog>
+<dialog id="teambox" aria-labelledby="tm-t"><div class="stack"><h2 id="tm-t">Team and logins</h2><ul class="list" id="teamlist" style="margin:0"></ul><form id="teamform" style="border-top:1px solid var(--line);padding-top:16px"><h2 id="tf-t">Add someone</h2><div class="pair"><label>Name<input id="u-name" required maxlength="30" autocomplete="off"></label><label>Role<select id="u-role"><option value="sales">Sales staff</option><option value="manager">Manager</option></select></label></div><label>4-digit PIN<input id="u-pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="new-password"></label><p class="mute">Sales staff can sell, sign up members, tick tasks, mark drinks sold out and count the drawer. They can’t see costs, profit or reports, void past sales or change prices.</p><p class="err" id="u-err" role="alert"></p><div class="acts"><button type="button" class="ghost" data-act="teamreset">Clear</button><button class="btn">Save login</button></div></form><button class="small" data-act="close">Close</button></div></dialog>
 <dialog id="pick" aria-labelledby="p-name"><div class="stack"><div><h2 id="p-name"></h2><p class="mute" id="p-ing"></p></div><div class="chips" id="p-sizes" role="group" aria-label="Size"></div><div class="chips" id="p-ex" role="group" aria-label="Extras"></div>
 <div class="acts" style="justify-content:space-between;align-items:center"><div class="qty"><button data-act="pminus" aria-label="Fewer">−</button><b id="p-q">1</b><button data-act="pplus" aria-label="More">+</button></div><button class="btn" id="p-add" data-act="padd"></button></div><button class="small" data-act="close">Cancel</button></div></dialog>
 <dialog id="edit" aria-labelledby="m-t"><form id="mform"><h2 id="m-t"></h2><label>Name<input id="m-name" required maxlength="40"></label><label>Ingredients<input id="m-ing" maxlength="120"></label>
@@ -172,8 +157,9 @@ nav{position:fixed;bottom:14px;left:12px;right:12px;margin:auto;max-width:480px;
 <div id="toast" role="status" hidden><span></span><button data-act="undo">Undo</button></div>
 <script>{
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`),r2=n=>Math.round((+n||0)*100)/100;
-const D={products:[],sales:[],expenses:[],closings:[],shop:[],members:[]},live={},names=Object.keys(D);
-let db=null,ready=false,cat='All',cart=[],pay='Cash',range=7,pick=null,editing=null,undo=null,timer,busy=false,member=null,reward=null,wheelFor=null,spinning=false,joinCart=false;
+const D={products:[],sales:[],expenses:[],closings:[],shop:[],members:[],tasks:[],team:[]},live={},names=Object.keys(D);
+let db=null,ready=false,cat='All',cart=[],pay='Cash',range=7,pick=null,editing=null,undo=null,timer,busy=false,member=null,reward=null,wheelFor=null,spinning=false,joinCart=false,me=null,cand=null,editUser=null;
+const boss=()=>me?.role==='manager',mine=()=>me?.name||'';
 const conf=()=>({name:'Jugo',cur:'USD',extras:[],pts:10,goal:100,free:2,scope:'one',...(D.shop.find(x=>x.id==='settings')||{})});
 const money=n=>{try{return new Intl.NumberFormat(undefined,{style:'currency',currency:conf().cur}).format(n||0)}catch{return r2(n).toFixed(2)}};
 const dayOf=(d=new Date())=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
@@ -183,6 +169,8 @@ const sum=(a,f)=>r2(a.reduce((t,x)=>t+(+f(x)||0),0)),ok=()=>D.sales.filter(s=>!s
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const SZ=['Small','Medium','Large'];
 const starter=[['Orange','Fresh orange','Citrus','#ff8a1f'],['Green Detox','Spinach, apple, cucumber, lime','Greens','#6fae3a'],['Watermelon','Watermelon, lime, mint','Fruit','#f2495c'],['Mango','Mango, orange, ice','Fruit','#ffb52e'],['Pineapple Ginger','Pineapple, ginger, lime','Citrus','#f5d13d'],['Beet Boost','Beet, carrot, apple','Roots','#b01e4b'],['Carrot Orange','Carrot, orange, turmeric','Roots','#f26a1b'],['Passion Fruit','Passion fruit, water, cane sugar','Fruit','#e89a24']];
+
+const chores=[['Check fruit and throw out anything spoiled','Opening'],['Clean and sanitize the juicer','Opening'],['Count the starting cash','Opening'],['Mark drinks that are sold out','Opening'],['Refill cups, straws and ice','During the day'],['Clean the juicer and counters','Closing'],['Count the cash drawer','Closing'],['Write tomorrow’s fruit list','Closing']];
 
 async function save(c,obj){const{id,...b}=obj;
  if(!db){const i=D[c].findIndex(x=>x.id===id);i<0?D[c].unshift(obj):D[c][i]=obj;draw();return true}
@@ -202,18 +190,18 @@ async function setVoid(s,v){const m=mem(s.member);
  if(!await save('sales',{...s,void:v}))return false;
  if(m)await merge('members',m.id,{earned:{[s.id]:v?0:+s.pts||0},...(s.reward?{spins:{[s.reward]:{used:v?'':s.id}}}:{})});return true}
 function toast(t,u,l='Undo'){undo=u||null;const b=$('toast');b.lastElementChild.textContent=l;b.firstElementChild.textContent=t;b.lastElementChild.hidden=!u;b.hidden=false;clearTimeout(timer);timer=setTimeout(()=>b.hidden=true,6000)}
-function note(t){$('note').textContent=t;$('note').hidden=!t}
+function note(t){$('note').textContent=t;$('note').hidden=!t;if(t){$('l-wait').textContent=t;$('l-wait').hidden=false}}
 
-const art=(c,i)=>{c=/^#[0-9a-f]{6}$/i.test(c)?c:'#ff8a1f';const g='g'+i;return `<svg class="art" viewBox="0 0 200 250" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><radialGradient id="${g}" cy=".4"><stop stop-color="${c}" stop-opacity=".75"/><stop offset="1" stop-color="#1a1210"/></radialGradient></defs><rect width="200" height="250" fill="url(#${g})"/><ellipse cx="104" cy="197" rx="56" ry="9" fill="#0007"/><path d="M112 95L128 24 146 19" fill="none" stroke="#ffe8d6" stroke-width="6" stroke-linejoin="round"/><path d="M62 60H138L127 195Q100 203 73 195Z" fill="#fff3"/><path d="M65 84H135L126 190Q100 198 74 190Z" fill="${c}"/><path d="M112 84H135L126 190 108 194Z" fill="#0002"/><ellipse cx="100" cy="84" rx="35" ry="6" fill="#fff6"/><path d="M72 96L79 180" stroke="#fff8" stroke-width="5" stroke-linecap="round"/><g transform="translate(64 62)"><circle r="23" fill="${c}"/><circle r="19" fill="#fff3df"/>${[0,60,120,180,240,300].map(a=>`<path d="M0-2L-7-15Q0-20 7-15Z" transform="rotate(${a})" fill="${c}"/>`).join('')}</g></svg>`};
-$('segs').innerHTML=[...Array(10)].map((_,i)=>`<path d="M0-14L-34-112Q0-138 34-112Z" transform="rotate(${i*36})"/>`).join('');
+const hex=c=>/^#[0-9a-f]{6}$/i.test(c)?c:'#ff8a1f';
+const art=c=>`<svg class="art" viewBox="0 0 160 112" aria-hidden="true"><path d="M88 34L97 8 109 5" fill="none" stroke="var(--ink)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M58 26H102L95 101Q80 105 65 101Z" fill="var(--card)" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/><path d="M61.500 42H98.500L93 97Q80 100 67 97Z" fill="${hex(c)}"/></svg>`;
 
-const kp=a=>a.map(([l,v,s])=>`<div class="panel"><span class="mute">${l}</span><b>${esc(v)}</b><span class="mute">${esc(s)}</span></div>`).join('');
+const kp=a=>a.map(([l,v,s])=>`<div><span class="mute">${l}</span><b>${esc(v)}</b><span class="mute">${esc(s)}</span></div>`).join('');
 const isFree=(i,f)=>[...Array(f)].some((_,k)=>Math.floor(k*8/f)===i);
-function wheel(el){const f=conf().free;el.innerHTML=`<svg viewBox="-104 -104 208 208"><circle r="103" fill="#ffe8d6"/>${[...Array(8)].map((_,i)=>{const w=isFree(i,f);return `<g transform="rotate(${i*45})"><path d="M0 0L-37.1-89.6A97 97 0 0 1 37.1-89.6Z" fill="${w?'#ff8a1f':i%2?'#7c3315':'#a8502a'}" stroke="#ffe8d6" stroke-width="2"/><text y="-64" text-anchor="middle" font-size="17" font-weight="700" fill="${w?'#280d06':'#fff'}">${w?'FREE':'50%'}</text></g>`}).join('')}<circle r="17" fill="#ffe8d6"/><circle r="9" fill="#ff8a1f"/></svg>`}
+function wheel(el){const f=conf().free;el.innerHTML=`<svg viewBox="-104 -104 208 208"><circle r="103" fill="#1b1a18"/>${[...Array(8)].map((_,i)=>{const w=isFree(i,f);return `<g transform="rotate(${i*45})"><path d="M0 0L-37.1-89.6A97 97 0 0 1 37.1-89.6Z" fill="${w?'#f2a33a':i%2?'#fff':'#e4e3dd'}" stroke="#1b1a18" stroke-width="1.5"/><text y="-64" text-anchor="middle" font-size="17" font-weight="700" fill="${'#1b1a18'}">${w?'FREE':'50%'}</text></g>`}).join('')}<circle r="13" fill="#1b1a18"/></svg>`}
 const memHits=q=>{q=q.trim().toLowerCase();return D.members.filter(m=>(m.name+' '+(m.tel||'')).toLowerCase().includes(q)).sort((a,b)=>a.name.localeCompare(b.name)).slice(0,100)};
 const tail=m=>m.tel?`, phone ending ${m.tel.slice(-4)}`:'';
 function drawMembers(){const c=conf(),L=memHits($('mq').value);
- $('memlist').innerHTML=!ready?none('Loading…'):L.map(m=>{const k=club(m);return `<li class="mem"><div><b>${esc(m.name)}</b><br><span class="mute">${k.pts} of ${+c.goal} points, ${k.visits} ${k.visits===1?'purchase':'purchases'}${esc(tail(m))}</span><div class="meter"><i style="width:${Math.max(0,Math.min(100,k.pts/c.goal*100))}%"></i></div>${k.prizes.length?`<span class="mute">Prize waiting: ${k.prizes.map(prizeName).join(', ')}</span>`:''}</div>${k.pts>=c.goal?`<button class="btn" data-spin="${esc(m.id)}">Spin</button>`:''}<button class="small" data-order="${esc(m.id)}">Start order</button><button class="small" data-delm="${esc(m.id)}">Remove</button></li>`}).join('')||none(D.members.length?'No member matches that search.':'No members yet. Tap New member and hand over the screen.');
+ $('memlist').innerHTML=!ready?none('Loading…'):L.map(m=>{const k=club(m);return `<li class="mem"><div><b>${esc(m.name)}</b><br><span class="mute">${k.pts} of ${+c.goal} points, ${k.visits} ${k.visits===1?'purchase':'purchases'}${esc(tail(m))}</span><div class="meter"><i style="width:${Math.max(0,Math.min(100,k.pts/c.goal*100))}%"></i></div>${k.prizes.length?`<span class="mute">Prize waiting: ${k.prizes.map(prizeName).join(', ')}</span>`:''}</div>${k.pts>=c.goal?`<button class="btn" data-spin="${esc(m.id)}">Spin</button>`:''}<button class="small" data-order="${esc(m.id)}">Start order</button>${boss()?`<button class="small" data-delm="${esc(m.id)}">Remove</button>`:''}</li>`}).join('')||none(D.members.length?'No member matches that search.':'No members yet. Tap New member and hand over the screen.');
  wheel($('w-demo'));$('rules').textContent=$('j-rules').textContent=`Every purchase earns ${c.pts} points. At ${c.goal} points you spin for 50% off or ${c.scope==='all'?'a free order':'a free drink'}.`;
  if($('find').open)drawFind()}
 function drawFind(){$('flist').innerHTML=memHits($('fq').value).slice(0,30).map(m=>`<li><div><b>${esc(m.name)}</b><br><span class="mute">${club(m).pts} points${esc(tail(m))}</span></div><button class="small" data-choose="${esc(m.id)}">Choose</button></li>`).join('')||none('No members found.')}
@@ -221,7 +209,7 @@ function openWheel(m){if(spinning)return;wheelFor=m.id;$('w-t').textContent=`${m
 const none=t=>`<li class="mute">${t}</li>`;
 const cups=a=>a.reduce((t,s)=>t+s.items.reduce((q,i)=>q+i.qty,0),0);
 function ranks(a){const m={};a.forEach(s=>{const t=sum(s.items,i=>i.qty*i.price),k=t?s.total/t:1;s.items.forEach(i=>{const x=m[i.name]??={name:i.name,q:0,rev:0,gp:0};x.q+=i.qty;x.rev+=i.qty*i.price*k;x.gp+=i.qty*(i.price*k-i.cost)})});return Object.values(m)}
-const saleRow=s=>`<li><div class="${s.void?'void':''}"><b>${s.items.map(i=>`${+i.qty} ${esc(i.name)} (${esc(i.size)})`).join(', ')}</b><br><span class="mute">${esc(new Date(s.ts).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}, ${esc(s.pay)}${s.member&&mem(s.member)?', '+esc(mem(s.member).name):''}${s.disc?', prize '+esc(money(-s.disc)):''}</span></div><b class="${s.void?'void':''}">${esc(money(s.total))}</b><button class="small" data-void="${esc(s.id)}">${s.void?'Restore':'Void'}</button></li>`;
+const saleRow=s=>`<li><div class="${s.void?'void':''}"><b>${s.items.map(i=>`${+i.qty} ${esc(i.name)} (${esc(i.size)})`).join(', ')}</b><br><span class="mute">${esc(new Date(s.ts).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}, ${esc(s.pay)}${s.member&&mem(s.member)?', '+esc(mem(s.member).name):''}${s.by?', by '+esc(s.by):''}${s.disc?', prize '+esc(money(-s.disc)):''}</span></div><b class="${s.void?'void':''}">${esc(money(s.total))}</b>${boss()?`<button class="small" data-void="${esc(s.id)}">${s.void?'Restore':'Void'}</button>`:''}</li>`;
 function bars(el,n){const days=[...Array(n)].map((_,i)=>dayOf(back(n-1-i))),v=days.map(d=>sum(ok().filter(s=>s.day===d),s=>s.total)),mx=Math.max(...v,1);
  el.className='bars'+(n>7?' many':'');el.innerHTML=days.map((d,i)=>`<div class="${i===n-1?'on':''}" title="${esc(nice(d)+': '+money(v[i]))}">${n<=7?`<span>${v[i]?esc(new Intl.NumberFormat(undefined,{notation:'compact',maximumFractionDigits:1}).format(v[i])):''}</span>`:''}<i style="height:${v[i]/mx*78}%"></i><span>${esc(nice(d,{weekday:'short'}))}</span></div>`).join('');return days}
 const line=c=>r2(c.price*c.qty),subTotal=()=>sum(cart,line);
@@ -246,14 +234,17 @@ function drawCards(){const P=[...D.products].sort((a,b)=>a.name.localeCompare(b.
  $('cats').innerHTML=P.length?cs.map(c=>`<button data-cat="${esc(c)}" aria-pressed="${c===cat}">${esc(c)}</button>`).join(''):'';
  const q=$('q').value.toLowerCase(),L=P.filter(p=>(cat==='All'||p.cat===cat)&&(p.name+' '+p.ing).toLowerCase().includes(q));
  const emp=`<div class="panel empty"><h2>Your menu is empty</h2><p class="mute">Start with 8 common juices at sample prices and change them, or add your own.</p><button class="btn" data-act="starter">Use the starter menu</button><button class="ghost" data-act="newdrink">Add my own drink</button></div>`;
- $('cards').innerHTML=!ready?'<div class="skel"></div>'.repeat(6):!P.length?emp:L.length?L.map((p,i)=>`<button class="drink" data-pick="${esc(p.id)}" ${p.out?'disabled':''}>${art(p.color,i)}<span class="tag">${p.out?'Sold out':esc(p.cat||'Juice')}</span><span class="cap"><b>${esc(p.name)}</b><span class="ing">${esc(p.ing)}</span><span>${p.sizes.length>1?'from ':''}${esc(money(Math.min(...p.sizes.map(s=>s.price))))}</span></span><span class="go" aria-hidden="true">+</span></button>`).join(''):'<p class="mute">No drinks match that search.</p>';
- $('mlist').innerHTML=!ready?none('Loading…'):!P.length?`<li>${emp.replace('panel ','')}</li>`:P.map(p=>`<li><span style="width:18px;height:18px;border-radius:50%;flex:none;background:${/^#[0-9a-f]{6}$/i.test(p.color)?p.color:'#ff8a1f'}"></span><div><b>${esc(p.name)}</b>${p.out?' <span class="mute">(sold out)</span>':''}<br><span class="mute">${p.sizes.map(s=>esc(`${s.n} ${money(s.price)}, profit ${money(s.price-s.cost)}`)).join('<br>')}</span></div><button class="small" data-out="${esc(p.id)}">${p.out?'Back in stock':'Sold out'}</button><button class="small" data-edit="${esc(p.id)}">Edit</button></li>`).join('')}
-function draw(){const t=dayOf(),S=ok().filter(s=>s.day===t),E=D.expenses.filter(e=>e.day===t),rev=sum(S,s=>s.total),h=new Date().getHours(),n=cups(S);
- document.querySelectorAll('[data-shop]').forEach(e=>e.textContent=conf().name+'.');
- $('greet').textContent=h<12?'Good morning':h<18?'Good afternoon':'Good evening';
- $('hsales').textContent=money(rev);$('hsub').textContent=S.length?`${S.length} ${S.length===1?'order':'orders'}, ${n} ${n===1?'cup':'cups'}`:'No sales yet today';
+ $('cards').innerHTML=!ready?'<div class="skel"></div>'.repeat(6):!P.length?(boss()?emp:'<p class="mute">No drinks yet. A manager can add them.</p>'):L.length?L.map(p=>`<button class="drink" style="--c:${hex(p.color)}" data-pick="${esc(p.id)}" ${p.out?'disabled':''}><span class="pic">${art(p.color)}</span><span class="cap"><b>${esc(p.name)}</b><span class="ing">${esc(p.ing)}</span><span class="pr">${p.out?'Sold out':(p.sizes.length>1?'from ':'')+esc(money(Math.min(...p.sizes.map(s=>s.price))))}</span></span></button>`).join(''):'<p class="mute">No drinks match that search.</p>';
+ $('mlist').innerHTML=!ready?none('Loading…'):!P.length?(boss()?`<li>${emp.replace('panel ','')}</li>`:none('No drinks yet. A manager can add them.')):P.map(p=>`<li><span style="width:18px;height:18px;border-radius:50%;flex:none;background:${hex(p.color)}"></span><div><b>${esc(p.name)}</b>${p.out?' <span class="mute">(sold out)</span>':''}<br><span class="mute">${p.sizes.map(s=>esc(`${s.n} ${money(s.price)}`+(boss()?`, profit ${money(s.price-s.cost)}`:''))).join('<br>')}</span></div><button class="small" data-out="${esc(p.id)}">${p.out?'Back in stock':'Sold out'}</button>${boss()?`<button class="small" data-edit="${esc(p.id)}">Edit</button>`:''}</li>`).join('')}
+function draw(){const t=dayOf(),S=ok().filter(s=>s.day===t),E=D.expenses.filter(e=>e.day===t),rev=sum(S,s=>s.total),n=cups(S);
+ document.querySelectorAll('[data-shop]').forEach(e=>e.textContent=conf().name);
+ document.body.classList.toggle('staff',!boss());$('who').textContent=mine();
+ $('date').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
+ const yd=dayOf(back(1)),cutoff=Date.now()-864e5,Y=ok().filter(s=>s.day===yd),yr=sum(Y.filter(s=>s.ts<=cutoff),s=>s.total),dv=r2(rev-yr);
+ $('hsales').textContent=money(rev);$('hsub').textContent=!Y.length?'No sales yesterday to compare with':dv===0?'Level with yesterday at this time':`${money(Math.abs(dv))} ${dv>0?'more':'less'} than yesterday at this time`;
  const by=p=>sum(S.filter(s=>s.pay===p),s=>s.total),ex=sum(E,e=>e.amt),gp=r2(rev-sum(S,s=>s.cost));
- $('kpis').innerHTML=kp([['Profit on drinks',money(gp),'sales minus cup costs'],['Spent today',money(ex),`${E.length} ${E.length===1?'expense':'expenses'}`],['Cash',money(by('Cash')),'taken today'],['Card and transfer',money(r2(by('Card')+by('Transfer'))),'taken today']]);
+ $('kpis').innerHTML=kp([['Orders',S.length,`${n} ${n===1?'cup':'cups'}`],['Cash',money(by('Cash')),`${money(r2(by('Card')+by('Transfer')))} card, transfer`],...(boss()?[['Profit',money(gp),'after cup costs'],['Spent',money(ex),`${E.length} ${E.length===1?'expense':'expenses'}`]]:[])]);
+ drawTasks();
  bars($('week'),7);const R=ranks(S).sort((a,b)=>b.q-a.q).slice(0,5);
  $('best').innerHTML=R.length?R.map(x=>`<li><div><b>${esc(x.name)}</b><div class="meter"><i style="width:${x.q/R[0].q*100}%"></i></div></div><b>${x.q}</b></li>`).join(''):none('Your top drinks show here after the first sale.');
  $('todaysales').innerHTML=D.sales.filter(s=>s.day===t).map(saleRow).join('')||none('Nothing sold yet today.');drawer();
@@ -266,10 +257,45 @@ function draw(){const t=dayOf(),S=ok().filter(s=>s.day===t),E=D.expenses.filter(
  const G=ranks(A).sort((a,b)=>b.gp-a.gp).slice(0,10);$('rbest').innerHTML=G.map(x=>`<li><div><b>${esc(x.name)}</b><br><span class="mute">${x.q} sold, ${x.rev?Math.round(x.gp/x.rev*100):0}% margin</span></div><b>${esc(money(x.gp))}</b></li>`).join('')||none('No sales in this period.');
  $('rsales').innerHTML=D.sales.filter(s=>s.day>=from).slice(0,60).map(saleRow).join('')||none('No sales in this period.');
  const C={};X.forEach(e=>C[e.cat]=r2((C[e.cat]||0)+e.amt));const ce=Object.entries(C).sort((a,b)=>b[1]-a[1]);
+ const B={};A.forEach(s=>{const b=B[s.by||'Before logins']??={n:0,t:0};b.n++;b.t=r2(b.t+s.total)});
+ $('rby').innerHTML=Object.entries(B).sort((a,b)=>b[1].t-a[1].t).map(([k,v])=>`<li><div><b>${esc(k)}</b><br><span class="mute">${v.n} ${v.n===1?'order':'orders'}</span></div><b>${esc(money(v.t))}</b></li>`).join('')||none('No sales in this period.');
  $('rexp').innerHTML=ce.map(([k,v])=>`<li><div><b>${esc(k)}</b><div class="meter"><i style="width:${v/ce[0][1]*100}%"></i></div></div><b>${esc(money(v))}</b></li>`).join('')||none('No expenses in this period.');
- drawCards();drawMembers();drawCart()}
+ drawCards();drawMembers();drawCart();drawTeam()}
 
-function route(){const v=['today','sell','costs','menu','members','reports'].includes(location.hash.slice(1))?location.hash.slice(1):'today';
+function drawTasks(){const t=dayOf(),foc=document.activeElement?.dataset?.task,G=['Opening','During the day','Closing'];
+ const L=D.tasks.filter(x=>x.rep==='daily'||!x.done||x.done===t).sort((a,b)=>a.ts-b.ts),dn=L.filter(x=>x.done===t).length;
+ $('t-count').textContent=L.length?`${dn} of ${L.length} done`:'';$('t-meter').hidden=!L.length;$('t-meter').firstElementChild.style.width=(L.length?dn/L.length*100:0)+'%';
+ $('tasks').innerHTML=!ready?'<p class="mute">Loading…</p>':!L.length?`<p class="mute" style="margin:10px 0">No tasks yet. Add your own below${boss()?', or start with a typical juice shop day.</p><button class="ghost" data-act="chores">Use a starter checklist</button>':'.</p>'}`:G.map(g=>{const X=L.filter(x=>x.when===g);return X.length?`<h3>${g}</h3>`+X.map(x=>`<div class="task"><label><input type="checkbox" data-task="${esc(x.id)}" ${x.done===t?'checked':''}><span><span class="${x.done===t?'d':''}">${esc(x.name)}</span>${x.done===t&&x.doneBy?` <span class="mute">${esc(x.doneBy)}</span>`:''}</span></label>${boss()?`<button data-deltask="${esc(x.id)}" aria-label="Delete task: ${esc(x.name)}">×</button>`:''}</div>`).join(''):''}).join('');
+ if(foc)document.querySelector(`[data-task="${CSS.escape(foc)}"]`)?.focus();
+ const N=[...D.members.filter(m=>club(m).pts>=conf().goal).map(m=>`<li><div><b>${esc(m.name)}</b> has earned a spin</div><button class="small" data-spin="${esc(m.id)}">Spin</button></li>`),...D.products.filter(p=>p.out).map(p=>`<li><div><b>${esc(p.name)}</b> is sold out</div><button class="small" data-out="${esc(p.id)}">Back in stock</button></li>`)];
+ $('attn').hidden=!N.length;$('attnlist').innerHTML=N.slice(0,8).join('')}
+
+/* Till PINs: they separate roles on a shared device. They are not account security. */
+const b64=u=>btoa(String.fromCharCode(...new Uint8Array(u)));
+async function hashPin(pin,salt){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pin),'PBKDF2',false,['deriveBits']);return b64(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:new TextEncoder().encode(salt),iterations:150000},k,256))}
+const newPin=async pin=>{const salt=b64(crypto.getRandomValues(new Uint8Array(16)));return{salt,hash:await hashPin(pin,salt)}};
+const kept=(k,v)=>{try{if(v===undefined)return sessionStorage.getItem(k);v===null?sessionStorage.removeItem(k):sessionStorage.setItem(k,v)}catch{return null}};
+const tries={};
+function gate(){if(!ready)return;const T=D.team;
+ if(me){const now=T.find(x=>x.id===me.id);if(!now)return lock();if(now!==me){me=now;draw()}}
+ else{const id=kept('jugo-user'),u=T.find(x=>x.id===id);if(u){me=u;draw();route()}}
+ $('app').hidden=!me;$('lock').hidden=!!me;if(me)return;
+ $('l-wait').hidden=!!db;$('l-first').hidden=T.some(x=>x.role==='manager');$('l-who').hidden=!$('l-first').hidden||!!cand;$('l-pin').hidden=!cand;
+ $('people').innerHTML=[...T].sort((a,b)=>a.name.localeCompare(b.name)).map(u=>`<button data-login="${esc(u.id)}">${esc(u.name)}<span class="mute">${u.role==='manager'?'Manager':'Sales'}</span></button>`).join('')}
+function enter(u){me=u;cand=null;kept('jugo-user',u.id);$('pin').value='';active=Date.now();draw();gate();route()}
+function lock(){if(spinning)return;document.querySelectorAll('dialog[open]').forEach(d=>d.close());$('toast').hidden=true;undo=null;me=cand=null;editUser=null;kept('jugo-user',null);draw();gate()}
+async function tryPin(){const u=cand,p=$('pin').value;if(!u||p.length<4)return;const x=tries[u.id]??={n:0,until:0};
+ if(Date.now()<x.until){$('pin').value='';$('l-err').textContent=`Too many tries. Wait ${Math.ceil((x.until-Date.now())/1000)} seconds.`;return}
+ $('pin').disabled=true;const good=await hashPin(p,u.salt)===u.hash;$('pin').disabled=false;$('pin').value='';if(cand!==u)return;
+ if(good){x.n=0;$('l-err').textContent='';enter(u)}else{if(++x.n>=5){x.n=0;x.until=Date.now()+30000}$('l-err').textContent=x.until>Date.now()?'Too many tries. Wait 30 seconds.':'Wrong PIN. Try again.';$('pin').focus()}}
+$('pad').innerHTML=[1,2,3,4,5,6,7,8,9,'',0,'⌫'].map(k=>k===''?'<span></span>':`<button data-key="${k}" ${k==='⌫'?'aria-label="Delete"':''}>${k}</button>`).join('');
+function drawTeam(){$('teamlist').innerHTML=D.team.map(u=>`<li><div><b>${esc(u.name)}</b>${u.id===me?.id?' (you)':''}<br><span class="mute">${u.role==='manager'?'Manager':'Sales staff'}</span></div><button class="small" data-user="${esc(u.id)}">Edit</button><button class="small" data-deluser="${esc(u.id)}">Remove</button></li>`).join('')}
+const lastBoss=u=>u.role==='manager'&&D.team.filter(x=>x.role==='manager').length<2;
+function resetTeam(u=null){editUser=u;$('teamform').reset();$('tf-t').textContent=u?`Edit ${u.name}`:'Add someone';$('u-name').value=u?.name||'';$('u-role').value=u?.role||'sales';$('u-pin').placeholder=u?'Leave blank to keep':'';$('u-err').textContent=''}
+let active=Date.now(),shown=dayOf();for(const e of['pointerdown','keydown'])addEventListener(e,()=>active=Date.now(),true);
+setInterval(()=>{if(me&&Date.now()-active>6e5)lock();if(dayOf()!==shown){shown=dayOf();draw()}},15000);
+
+function route(){let v=['today','sell','costs','menu','members','reports'].includes(location.hash.slice(1))?location.hash.slice(1):'today';if(!boss()&&(v==='costs'||v==='reports'))v='today';
  document.querySelectorAll('main>section').forEach(s=>s.hidden=s.id!=='v-'+v);document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));scrollTo(0,0)}
 function drawPick(){const p=pick.p,s=p.sizes[pick.s],X=conf().extras;$('p-name').textContent=p.name;$('p-ing').textContent=p.ing;$('p-q').textContent=pick.q;
  $('p-sizes').innerHTML=p.sizes.map((z,i)=>`<button data-size="${i}" aria-pressed="${i===pick.s}">${esc(z.n)} ${esc(money(z.price))}</button>`).join('');
@@ -279,14 +305,17 @@ function openEdit(p){if(!ready)return;editing=p;$('m-t').textContent=p?'Edit dri
  $('m-sizes').innerHTML='<span></span><span>Price</span><span>Cost per cup</span>'+SZ.map((n,i)=>{const z=p?.sizes.find(s=>s.n===n);return `<b>${n}</b><input id="m-p${i}" aria-label="${n} price" type="number" min="0" step="any" inputmode="decimal" value="${z?+z.price:''}"><input id="m-c${i}" aria-label="${n} cost" type="number" min="0" step="any" inputmode="decimal" value="${z?+z.cost:''}">`}).join('');$('edit').showModal()}
 
 const A={
- settings(){if(!ready)return;const c=conf();$('s-name').value=c.name;$('s-cur').innerHTML=(Intl.supportedValuesOf?.('currency')||['USD','EUR','GBP','MXN','DOP','COP','MYR','INR','LKR']).map(k=>`<option ${k===c.cur?'selected':''}>${k}</option>`).join('');$('s-ex').value=c.extras.map(x=>`${x.n}, ${x.p}, ${x.c}`).join('\n');$('s-pts').value=c.pts;$('s-goal').value=c.goal;$('s-free').value=c.free;$('s-scope').value=c.scope;$('s-err').textContent='';$('setup').showModal()},
+ account(){$('a-t').textContent=mine();$('a-role').textContent=boss()?'Manager':'Sales staff';$('account').showModal()},lock(){lock()},backlock(){cand=null;$('l-err').textContent='';$('pin').value='';gate()},
+ team(){if(!boss())return;$('account').close();resetTeam();$('teambox').showModal()},teamreset(){resetTeam()},
+ async chores(e){e.disabled=true;const t=Date.now();for(const[i,[name,when]]of chores.entries())if(!await save('tasks',{id:'chore-'+i,name,when,rep:'daily',ts:t+i,done:''}))return draw()},
+ settings(){if(!ready||!boss())return;$('account').close();const c=conf();$('s-name').value=c.name;$('s-cur').innerHTML=(Intl.supportedValuesOf?.('currency')||['USD','EUR','GBP','MXN','DOP','COP','MYR','INR','LKR']).map(k=>`<option ${k===c.cur?'selected':''}>${k}</option>`).join('');$('s-ex').value=c.extras.map(x=>`${x.n}, ${x.p}, ${x.c}`).join('\n');$('s-pts').value=c.pts;$('s-goal').value=c.goal;$('s-free').value=c.free;$('s-scope').value=c.scope;$('s-err').textContent='';$('setup').showModal()},
  gocosts(){location.hash='costs';setTimeout(()=>$('e-name').focus(),50)},clear(){if(!cart.length)return;const o=[cart,member,reward];cart=[];member=reward=null;drawCart();toast('Order cleared',()=>{[cart,member,reward]=o;drawCart()})},
  bag(){$('cart').scrollIntoView({block:'start'})},close(){if(spinning)return;document.querySelectorAll('dialog[open]').forEach(d=>d.close())},
- newdrink(){openEdit(null)},undo(){$('toast').hidden=true;undo?.()},
+ newdrink(){if(boss())openEdit(null)},undo(){$('toast').hidden=true;undo?.()},
  pminus(){pick.q=Math.max(1,pick.q-1);drawPick()},pplus(){pick.q++;drawPick()},
  padd(){const X=conf().extras,s=pick.p.sizes[pick.s],xs=pick.x.map(i=>X[i]).filter(Boolean),l={pid:pick.p.id,name:pick.p.name,size:s.n,extras:xs.map(x=>x.n),price:r2(s.price+sum(xs,x=>x.p)),cost:r2(s.cost+sum(xs,x=>x.c)),qty:pick.q};
   const m=cart.find(c=>c.pid===l.pid&&c.size===l.size&&c.price===l.price&&c.extras.join()===l.extras.join());m?m.qty+=l.qty:cart.push(l);$('pick').close();drawCart()},
- async charge(){if(busy||!cart.length)return;busy=true;drawCart();const g=$('got').value,d=new Date(),t=cartTotal(),m=mem(member),w=prize(),pts=m&&t>0?conf().pts:0,s={id:uid(),ts:d.getTime(),day:dayOf(d),items:cart.map(({pid,...c})=>c),total:t,cost:sum(cart,c=>c.cost*c.qty),pay,...(m?{member:m.id,pts}:{}),...(w?{reward:w.id,disc:discount()}:{})};
+ async charge(){if(busy||!cart.length)return;busy=true;drawCart();const g=$('got').value,d=new Date(),t=cartTotal(),m=mem(member),w=prize(),pts=m&&t>0?conf().pts:0,s={id:uid(),ts:d.getTime(),day:dayOf(d),items:cart.map(({pid,...c})=>c),total:t,by:mine(),cost:sum(cart,c=>c.cost*c.qty),pay,...(m?{member:m.id,pts}:{}),...(w?{reward:w.id,disc:discount()}:{})};
   const good=await save('sales',s);if(good){const saved=pay==='Cash'&&g!==''?`Sale saved. Change ${money(r2(g-t))}`:`Sale saved, ${money(t)}`;cart=[];member=reward=null;$('got').value='';
    const ok2=!m||await merge('members',m.id,{earned:{[s.id]:pts},...(w?{spins:{[w.id]:{used:s.id}}}:{})}),now=m&&mem(m.id);
    if(!ok2)toast(`${saved}. Points will show, but check the connection`);else if(now&&club(now).pts>=conf().goal)toast(`${saved}. ${m.name} can spin!`,()=>openWheel(now),'Spin now');
@@ -305,6 +334,12 @@ const A={
  async csv(){const f=dayOf(back(range-1)),q=v=>`"${String(v).replace(/^[=+@-]/,"'$&").replace(/"/g,'""')}"`,t=['Date,Drinks,Payment,Total,Cup cost,Status',...D.sales.filter(s=>s.day>=f).map(s=>[s.day,q(s.items.map(i=>`${i.qty} ${i.name} ${i.size}`).join('; ')),s.pay,s.total,s.cost,s.void?'Void':'Sold'].join())].join('\n');try{await navigator.clipboard.writeText(t);toast('Copied. Paste it into a spreadsheet')}catch{toast('Your browser blocked copying')}}
 };
 document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,f=(c,i)=>D[c].find(x=>x.id===i);
+ if(!me&&!d.act&&!d.login&&!d.key)return;if((d.void||d.dele||d.edit||d.delm||d.deltask||d.user||d.deluser)&&!boss())return;
+ if(d.login){cand=f('team',d.login);$('l-name').textContent=cand.name;$('l-err').textContent='';gate();$('pin').focus();return}
+ if(d.key){const p=$('pin');if(p.disabled)return;p.value=d.key==='⌫'?p.value.slice(0,-1):(p.value+d.key).slice(0,4);tryPin();return}
+ if(d.user){resetTeam(f('team',d.user));$('u-name').focus();return}
+ if(d.deluser){const u=f('team',d.deluser);if(lastBoss(u)){$('u-err').textContent='Keep at least one manager.';return}if(await drop('team',u.id))toast(`${u.name} removed`,me&&u.id!==me.id?()=>save('team',u):null);return}
+ if(d.deltask){const x=f('tasks',d.deltask);if(await drop('tasks',x.id))toast('Task deleted',()=>save('tasks',x));return}
  if(d.act)A[d.act](b);else if(d.cat){cat=d.cat;drawCards()}else if(d.spin){const m=f('members',d.spin);if(m)openWheel(m)}else if(d.prize){reward=reward===d.prize?null:d.prize;drawCart()}else if(d.choose){member=d.choose;reward=null;$('find').close();drawCart()}else if(d.order){member=d.order;reward=null;drawCart();location.hash='sell'}
  else if(d.delm){const m=f('members',d.delm);if(await drop('members',m.id))toast(`${m.name} removed`,()=>save('members',m))}
  else if(d.pay){pay=d.pay;drawCart()}else if(d.range){range=+d.range;draw()}
@@ -315,8 +350,17 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
  else if(d.void){const s=f('sales',d.void);b.disabled=true;if(await setVoid(s,!s.void))toast(s.void?'Sale restored':'Sale voided',()=>setVoid(s,!!s.void));b.disabled=false}
  else if(d.dele){const x=f('expenses',d.dele);b.disabled=true;if(await drop('expenses',x.id))toast('Expense deleted',()=>save('expenses',x));b.disabled=false}});
 const submit=(id,fn)=>$(id).addEventListener('submit',async e=>{e.preventDefault();if(!ready)return toast('Your shop is still opening');const b=e.target.querySelector('.btn');if(b.disabled)return;b.disabled=true;try{await fn()}finally{b.disabled=false}});
-submit('expform',async()=>{const d=new Date();if(await save('expenses',{id:uid(),ts:d.getTime(),day:$('e-day').value||dayOf(d),name:$('e-name').value.trim(),amt:r2($('e-amt').value),cat:$('e-cat').value,pay:$('e-pay').value})){$('expform').reset();toast('Expense saved')}});
-submit('drawer',async()=>{const x=drawer();if(await save('closings',{id:dayOf(),ts:Date.now(),float:r2($('d-float').value),counted:r2($('d-count').value),expected:x.exp,diff:x.diff})){$('drawer').reset();drawer();toast('Drawer count saved')}});
+$('pin').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'');$('l-err').textContent='';tryPin()});
+document.addEventListener('change',async e=>{const id=e.target.dataset?.task;if(!id)return;const on=e.target.checked;if(!await merge('tasks',id,{done:on?dayOf():'',doneBy:on?mine():''}))draw()});
+submit('taskform',async()=>{const name=$('t-name').value.trim();if(name&&await save('tasks',{id:uid(),name,when:$('t-when').value,rep:$('t-rep').value,ts:Date.now(),done:''}))$('t-name').value=''});
+submit('firstform',async()=>{const p=$('o-pin').value,name=$('o-name').value.trim();if(!name||p!==$('o-pin2').value){$('o-err').textContent=name?'The two PINs don’t match.':'Enter your name.';return}
+ const u={id:uid(),name,role:'manager',...await newPin(p),ts:Date.now()};if(await save('team',u)){$('firstform').reset();enter(u)}else $('o-err').textContent='That was not saved. Try again.'});
+submit('teamform',async()=>{if(!boss())return;const name=$('u-name').value.trim(),role=$('u-role').value,p=$('u-pin').value,err=t=>$('u-err').textContent=t,u=editUser;
+ if(!name)return err('Enter a name.');if(D.team.some(x=>x.id!==u?.id&&x.name.toLowerCase()===name.toLowerCase()))return err('Someone already has that name.');
+ if(!u&&!p)return err('Choose a 4-digit PIN.');if(u&&role!=='manager'&&lastBoss(u))return err('Keep at least one manager.');
+ if(await save('team',{...(u||{id:uid(),ts:Date.now()}),name,role,...(p?await newPin(p):{})})){resetTeam();toast('Login saved')}});
+submit('expform',async()=>{const d=new Date();if(await save('expenses',{id:uid(),ts:d.getTime(),day:$('e-day').value||dayOf(d),name:$('e-name').value.trim(),amt:r2($('e-amt').value),cat:$('e-cat').value,pay:$('e-pay').value,by:mine()})){$('expform').reset();toast('Expense saved')}});
+submit('drawer',async()=>{const x=drawer();if(await save('closings',{id:dayOf(),ts:Date.now(),float:r2($('d-float').value),counted:r2($('d-count').value),expected:x.exp,diff:x.diff,by:mine()})){$('drawer').reset();drawer();toast('Drawer count saved')}});
 submit('mform',async()=>{const sizes=SZ.map((n,i)=>({n,p:$('m-p'+i).value,cost:r2($('m-c'+i).value)})).filter(z=>z.p!=='').map(z=>({n:z.n,price:r2(z.p),cost:z.cost}));if(!sizes.length){$('m-err').textContent='Add a price for at least one size.';return}
  if(await save('products',{id:editing?.id||uid(),name:$('m-name').value.trim(),ing:$('m-ing').value.trim(),cat:$('m-cat').value.trim(),color:$('m-col').value,out:$('m-out').checked,sizes})){$('edit').close();toast('Drink saved')}});
 submit('jform',async()=>{const name=$('j-name').value.trim(),tel=$('j-tel').value.replace(/[^\d+]/g,'');if(!name){$('j-err').textContent='Please enter your name.';return}
@@ -328,13 +372,13 @@ submit('sform',async()=>{const extras=[];for(const l of $('s-ex').value.split('\
 $('q').addEventListener('input',drawCards);$('got').addEventListener('input',drawCart);['d-float','d-count'].forEach(i=>$(i).addEventListener('input',drawer));
 addEventListener('hashchange',route);
 
-const keep=['got','e-name','e-amt','e-cat','e-day','e-pay','d-float','d-count'];
+const keep=['got','e-name','e-amt','e-cat','e-day','e-pay','d-float','d-count','t-name'];
 async function start(st){if(st?.cart){cart=st.cart;member=st.member||null;reward=st.reward||null;pay=st.pay||'Cash';keep.forEach(i=>{if(st.f?.[i])$(i).value=st.f[i]})}
  route();draw();const slow=setTimeout(()=>note('Your shop data can’t be reached yet. Still trying.'),10000);
  try{db=window.claude?.use?await claude.use('db'):null}catch{db=null}
- if(!db){clearTimeout(slow);ready=true;note('Practice mode: saving is not available here, so anything you enter disappears when you leave.');draw();return}
+ if(!db){clearTimeout(slow);ready=true;note('Practice mode: saving is not available here, so anything you enter disappears when you leave.');draw();gate();return}
  for(const c of names){const q=c==='sales'||c==='expenses'||c==='closings'?db.collection(c).orderBy('ts','desc').limit(1000):db.collection(c);
-  q.onSnapshot(s=>{D[c]=s.docs.map(d=>({...d.data(),id:d.id}));if(!s.metadata.fromCache)live[c]=1;if(!ready&&names.every(n=>live[n])){ready=true;clearTimeout(slow);note('')}draw()},
+  q.onSnapshot(s=>{D[c]=s.docs.map(d=>({...d.data(),id:d.id}));if(!s.metadata.fromCache)live[c]=1;if(!ready&&names.every(n=>live[n])){ready=true;clearTimeout(slow);note('')}draw();gate()},
   ()=>{clearTimeout(slow);ready=false;note('The connection to your shop data was lost. Reload the page to carry on.');draw()})}}
 window.claude?.hot?.snapshot?.(()=>({cart,member,reward,pay,f:Object.fromEntries(keep.map(i=>[i,$(i).value]))}));
 const hot=window.claude?.hot;hot?.ready?hot.ready(start):start(hot?.data??{});
