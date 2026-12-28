@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Jugo shop manager</title>
-<meta name="claude:search" content="A point of sale and daily manager for a small home juice shop. Managers and sales staff log in with a PIN, tick off a daily task list, ring up drinks, take cash, card or transfer, and count the cash drawer. Managers also track costs, menu, reports and the team. Customers can join as members, earn points and spin a prize wheel. Plain light look. Also called a POS, till, cash register or juice bar app.">
+<meta name="claude:search" content="A point of sale and daily manager for a small home juice shop. Managers and sales staff log in with a PIN, tick off a daily task list, ring up drinks, take cash, card or transfer, and count the cash drawer. Managers also track costs, menu, reports and the team. Customers can order from a kiosk screen, pay by transfer with an uploaded slip and follow the order status, or join as members, earn points and spin a prize wheel. Plain light look. Also called a POS, till, cash register or juice bar app.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap">
 <style>
@@ -86,6 +86,14 @@ dialog::backdrop{background:#0009}dialog h2{font-size:20px}
 #pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#pad button{min-height:62px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:23px;font-weight:600}#pad button:active{background:var(--soft)}
 #pin{text-align:center;font-size:28px;letter-spacing:.4em;min-height:58px}
 .err{color:light-dark(#b3261e,#ff9d94);font-size:15px;min-height:22px}
+.board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start;margin-bottom:16px}.board h2{display:flex;justify-content:space-between}
+.ord{border-top:1px solid var(--line);padding:14px 0;display:grid;gap:8px}.ord:first-child{border:0}.ord .acts{justify-content:start}.ord ul{margin:0;padding-left:18px}.warn{background:#fdeee0;border-radius:8px;padding:8px 12px;font-size:14px}
+.slip{padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;width:96px;height:96px}.slip img{width:100%;height:100%;object-fit:cover;display:block}#slipbig,#kprev{max-width:100%;max-height:62dvh;display:block;margin:auto;border-radius:8px}#kprev{max-height:240px}
+#n-ord:not(:empty){background:var(--cop);color:#fff;border-radius:99px;padding:0 6px;margin-left:4px;font-size:12px}nav a{white-space:nowrap}
+#kiosk .top .btn,#kiosk .top .ghost{flex:none}.kbox{width:min(560px,100%);margin:14px auto 0}.bank{background:var(--soft);border-radius:10px;padding:12px 14px;white-space:pre-line;overflow-wrap:anywhere;font-size:17px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;font-size:14px;font-weight:600;color:var(--mute)}.steps span{border-top:5px solid var(--soft);padding-top:8px}.steps .on{border-color:var(--cop);color:var(--ink)}
+.kno{font-size:54px;font-weight:700;letter-spacing:-.04em;line-height:1}#kbag{display:none}
+@media(max-width:1000px){.board{grid-template-columns:minmax(0,1fr)}}@media(max-width:699px){#kbag.show{display:block;position:fixed;bottom:16px;left:16px;right:16px;z-index:5}#kiosk nav{display:none}}
 @media(min-width:700px){.cart{max-height:max(430px,calc(100dvh - 205px));display:flex;flex-direction:column}.cart>*{flex:none}.cart #lines{flex:0 1 auto;min-height:84px;overflow-y:auto}}
 @media(min-width:1500px){main,.top{width:min(1560px,100% - 80px)}.pos{grid-template-columns:minmax(0,1fr) 410px}.cards{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}.drink .pic{height:140px}.bars{height:220px}}
 @media(min-width:700px) and (max-width:1100px){.pos{grid-template-columns:minmax(0,1fr) 300px;gap:14px}.cart{padding:16px}.cards{grid-template-columns:repeat(auto-fill,minmax(145px,1fr))}.chips button{padding-inline:12px}}
@@ -96,11 +104,11 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:6;border-radius:0;border-widt
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
 <div id="lock"><div id="l-first" hidden><div><h1 data-shop>Jugo</h1><p class="mute" style="margin-top:6px">Create the manager login first. You can add sales staff after this.</p></div><form id="firstform"><label>Your name<input id="o-name" required maxlength="30" autocomplete="off"></label><div class="pair"><label>4-digit PIN<input id="o-pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required autocomplete="new-password"></label><label>PIN again<input id="o-pin2" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required autocomplete="new-password"></label></div><p class="err" id="o-err" role="alert"></p><button class="btn">Create manager login</button></form></div>
-<div id="l-who" hidden><div><h1 data-shop>Jugo</h1><p class="mute" style="margin-top:6px">Who’s working?</p></div><div id="people"></div></div>
+<div id="l-who" hidden><div><h1 data-shop>Jugo</h1><p class="mute" style="margin-top:6px">Who’s working?</p></div><div id="people"></div><button class="ghost" id="l-kiosk" data-act="kback">Back to customer ordering</button></div>
 <div id="l-pin" hidden><h1 id="l-name"></h1><label>PIN<input id="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off"></label><p class="err" id="l-err" role="alert"></p><div id="pad"></div><button class="small" data-act="backlock">Not you? Go back</button></div>
 <p class="mute" id="l-wait">Opening your shop…</p></div>
 <div id="app" hidden><header class="top"><span class="logo" data-shop>Jugo</span>
-<nav aria-label="Main"><a href="#today">Today</a><a href="#sell">Sell</a><a href="#costs" class="boss">Costs</a><a href="#menu">Menu</a><a href="#members">Members</a><a href="#reports" class="boss">Reports</a></nav>
+<nav aria-label="Main"><a href="#today">Today</a><a href="#sell">Sell</a><a href="#orders"><span>Orders<span id="n-ord"></span></span></a><a href="#costs" class="boss">Costs</a><a href="#menu">Menu</a><a href="#members">Members</a><a href="#reports" class="boss">Reports</a></nav>
 <div class="right"><button class="ghost" id="who" data-act="account"></button></div></header>
 <main>
 <p id="note" role="status" hidden></p>
@@ -123,6 +131,10 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:6;border-radius:0;border-widt
 <label id="cashbox">Cash received<input id="got" type="number" min="0" step="any" inputmode="decimal"></label><p id="chg" role="status"></p>
 <button class="btn" id="done" data-act="charge">Complete sale</button></aside></div>
 <button class="btn" id="bag" data-act="bag"></button></section>
+<section id="v-orders" hidden><div class="head"><h1>Customer orders</h1><button class="ghost" data-act="kiosk">Open customer kiosk</button></div>
+<p class="warn" id="o-setup" style="margin-bottom:14px" hidden>Customers can’t pay by transfer until your bank details are added. <button class="small boss" data-act="settings">Add bank details</button></p>
+<div class="board"><div class="panel"><h2>Check payment <span id="c-wait"></span></h2><div id="ow"></div></div><div class="panel"><h2>Preparing <span id="c-prep"></span></h2><div id="op"></div></div><div class="panel"><h2>Ready <span id="c-ready"></span></h2><div id="or"></div></div></div>
+<div class="panel"><h2>Finished today</h2><ul class="list" id="od"></ul></div></section>
 <section id="v-costs" hidden><div class="head"><h1>Shop costs</h1></div>
 <div class="two"><div class="panel"><h2>Recent expenses</h2><ul class="list" id="exps"></ul></div>
 <form class="panel" id="expform"><h2>Add expense</h2><label>What did you buy?<input id="e-name" required maxlength="80" placeholder="Oranges, 10 kg"></label>
@@ -139,7 +151,20 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:6;border-radius:0;border-widt
 <div class="panel" style="margin-bottom:16px"><h2>Sales by person</h2><ul class="list" id="rby"></ul></div><div class="two"><div class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2>Sales history</h2><button class="ghost" data-act="csv">Copy for spreadsheet</button></div><ul class="list" id="rsales"></ul></div><div class="panel"><h2>Where the money went</h2><ul class="list" id="rexp"></ul></div></div></section>
 </main>
 </div>
-<dialog id="account" aria-labelledby="a-t"><div class="stack"><div><h2 id="a-t"></h2><p class="mute" id="a-role"></p></div><button class="btn" data-act="lock">Lock or switch user</button><button class="ghost boss" data-act="team">Team and logins</button><button class="ghost boss" data-act="settings">Shop setup</button><button class="small" data-act="close">Close</button></div></dialog>
+<div id="kiosk" hidden><header class="top"><span class="logo" data-shop>Jugo</span><button class="ghost" id="k-toggle" data-act="kstatus">Order status</button><button class="small" data-act="kexit">Staff</button></header><main>
+<section id="k-closed"><div class="panel empty"><h2>Ordering is closed right now</h2><p class="mute">Please ask a member of staff.</p></div></section>
+<section id="k-menu"><div class="head"><h1>What would you like?</h1></div><div class="pos"><div><div class="chips" id="kcats"></div><div class="cards" id="kcards"></div></div>
+<aside class="panel cart stack" id="kcart"><h2>Your order</h2><ul class="list" id="klines" style="margin:0"></ul><div class="total"><span>Total</span><b id="ktot"></b></div><button class="btn" id="kgo" data-act="kpay">Continue to payment</button></aside></div><button class="btn" id="kbag" data-act="kbag"></button></section>
+<section id="k-pay"><form class="panel kbox" id="kform"><h1>Payment</h1><div class="total" style="border:0;padding:0"><span>Total to pay</span><b id="kdue"></b></div><label>Your name<input id="k-name" required maxlength="30" autocomplete="off"></label>
+<div class="chips" id="kpays" role="group" aria-label="How to pay"><button type="button" data-kpay="Transfer">Bank transfer</button><button type="button" data-kpay="Counter">Pay at the counter</button></div>
+<div class="stack" id="ktransfer"><p>1. Send the exact total to this account:</p><p class="bank" id="kbank"></p><label>2. Add a photo or screenshot of your transfer slip<input id="k-slip" type="file" accept="image/*"></label><img id="kprev" alt="Your slip" hidden></div>
+<p class="err" id="k-err" role="alert"></p><div class="acts"><button type="button" class="ghost" data-act="kmenu">Back to menu</button><button class="btn">Place order</button></div></form></section>
+<section id="k-done"><div class="panel kbox stack"><div id="kreceipt" class="stack" aria-live="polite"></div><form id="kagain"><label>Send a new slip<input id="k-slip2" type="file" accept="image/*" required></label><p class="err" id="k-err2" role="alert"></p><button class="btn">Send slip</button></form><button class="ghost" data-act="knew">Start a new order</button></div></section>
+<section id="k-status"><div class="head"><h1>Order status</h1><button class="ghost" data-act="kmenu">Back to menu</button></div><p class="mute" style="margin-bottom:14px">Tap your order number to see your receipt.</p><div class="board"><div class="panel"><h2>Checking payment</h2><div class="chips" id="ks-w" style="margin-top:12px"></div></div><div class="panel"><h2>Preparing</h2><div class="chips" id="ks-p" style="margin-top:12px"></div></div><div class="panel"><h2>Ready to collect</h2><div class="chips" id="ks-r" style="margin-top:12px"></div></div></div></section>
+</main></div>
+<dialog id="slipbox" aria-labelledby="sl-t"><div class="stack"><h2 id="sl-t">Transfer slip</h2><img id="slipbig" alt="Transfer slip"><button class="ghost" data-act="close">Close</button></div></dialog>
+<dialog id="rejbox" aria-labelledby="rj-t"><form id="rejform"><h2 id="rj-t">Reject payment</h2><label>What should the customer see?<select id="rj-why"><option>We can’t see your transfer yet</option><option>The amount doesn’t match</option><option>The slip is hard to read</option><option>This slip was already used</option><option>Something in your order is sold out. Please see our staff</option></select></label><div class="acts"><button type="button" class="ghost" data-act="close">Cancel</button><button class="btn">Reject</button></div></form></dialog>
+<dialog id="account" aria-labelledby="a-t"><div class="stack"><div><h2 id="a-t"></h2><p class="mute" id="a-role"></p></div><button class="btn" data-act="lock">Lock or switch user</button><button class="ghost" data-act="kiosk">Open customer kiosk</button><button class="ghost boss" data-act="team">Team and logins</button><button class="ghost boss" data-act="settings">Shop setup</button><button class="small" data-act="close">Close</button></div></dialog>
 <dialog id="teambox" aria-labelledby="tm-t"><div class="stack"><h2 id="tm-t">Team and logins</h2><ul class="list" id="teamlist" style="margin:0"></ul><form id="teamform" style="border-top:1px solid var(--line);padding-top:16px"><h2 id="tf-t">Add someone</h2><div class="pair"><label>Name<input id="u-name" required maxlength="30" autocomplete="off"></label><label>Role<select id="u-role"><option value="sales">Sales staff</option><option value="manager">Manager</option></select></label></div><label>4-digit PIN<input id="u-pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="new-password"></label><p class="mute">Sales staff can sell, sign up members, tick tasks, mark drinks sold out and count the drawer. They can’t see costs, profit or reports, void past sales or change prices.</p><p class="err" id="u-err" role="alert"></p><div class="acts"><button type="button" class="ghost" data-act="teamreset">Clear</button><button class="btn">Save login</button></div></form><button class="small" data-act="close">Close</button></div></dialog>
 <dialog id="pick" aria-labelledby="p-name"><div class="stack"><div><h2 id="p-name"></h2><p class="mute" id="p-ing"></p></div><div class="chips" id="p-sizes" role="group" aria-label="Size"></div><div class="chips" id="p-ex" role="group" aria-label="Extras"></div>
 <div class="acts" style="justify-content:space-between;align-items:center"><div class="qty"><button data-act="pminus" aria-label="Fewer">−</button><b id="p-q">1</b><button data-act="pplus" aria-label="More">+</button></div><button class="btn" id="p-add" data-act="padd"></button></div><button class="small" data-act="close">Cancel</button></div></dialog>
@@ -152,14 +177,14 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:6;border-radius:0;border-widt
 <dialog id="find" aria-labelledby="f-t"><div class="stack"><h2 id="f-t">Choose a member</h2><input id="fq" type="search" placeholder="Search by name or phone" aria-label="Search members"><ul class="list" id="flist" style="margin:0"></ul><div class="acts"><button class="ghost" data-act="close">Cancel</button><button class="btn" data-act="join">New member</button></div></div></dialog>
 <dialog id="spin" aria-labelledby="w-t"><div class="stack"><h2 id="w-t"></h2><div class="wheel" id="wheel" aria-hidden="true"></div><p id="w-out" role="status"></p><button class="btn" id="w-go" data-act="spin">Spin the wheel</button><button class="small" id="w-close" data-act="close">Close</button></div></dialog>
 <dialog id="setup" aria-labelledby="s-t"><form id="sform"><h2 id="s-t">Shop setup</h2><label>Shop name<input id="s-name" required maxlength="24"></label><label>Currency<select id="s-cur"></select></label>
-<label>Extras, one per line: name, price, cost<textarea id="s-ex" rows="5" placeholder="Ginger, 0.50, 0.10"></textarea></label><h2 style="margin-top:8px">Member rewards</h2><div class="pair"><label>Points per purchase<input id="s-pts" type="number" min="1" step="1" required></label><label>Points for a spin<input id="s-goal" type="number" min="1" step="1" required></label></div><div class="pair"><label>Free slices on the wheel<select id="s-free"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option></select></label><label>Prize covers<select id="s-scope"><option value="one">One drink</option><option value="all">Whole order</option></select></label></div><p class="mute">The wheel has 8 equal slices. The rest are 50% off.</p><p id="s-err" role="alert"></p><div class="acts"><button type="button" class="ghost" data-act="close">Cancel</button><button class="btn">Save setup</button></div></form></dialog>
+<label>Extras, one per line: name, price, cost<textarea id="s-ex" rows="5" placeholder="Ginger, 0.50, 0.10"></textarea></label><h2 style="margin-top:8px">Customer kiosk</h2><label>Bank details for transfers<textarea id="s-bank" rows="3" maxlength="300" placeholder="Bank name, account name and account number"></textarea></label><label class="check"><input id="s-counter" type="checkbox">Let customers pay at the counter</label><label class="check"><input id="s-open" type="checkbox">Kiosk is open for orders</label><h2 style="margin-top:8px">Member rewards</h2><div class="pair"><label>Points per purchase<input id="s-pts" type="number" min="1" step="1" required></label><label>Points for a spin<input id="s-goal" type="number" min="1" step="1" required></label></div><div class="pair"><label>Free slices on the wheel<select id="s-free"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option></select></label><label>Prize covers<select id="s-scope"><option value="one">One drink</option><option value="all">Whole order</option></select></label></div><p class="mute">The wheel has 8 equal slices. The rest are 50% off.</p><p id="s-err" role="alert"></p><div class="acts"><button type="button" class="ghost" data-act="close">Cancel</button><button class="btn">Save setup</button></div></form></dialog>
 <div id="toast" role="status" hidden><span></span><button data-act="undo">Undo</button></div>
 <script>{
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`),r2=n=>Math.round((+n||0)*100)/100;
-const D={products:[],sales:[],expenses:[],closings:[],shop:[],members:[],tasks:[],team:[]},live={},names=Object.keys(D);
-let db=null,ready=false,cat='All',cart=[],pay='Cash',range=7,pick=null,editing=null,undo=null,timer,busy=false,member=null,reward=null,wheelFor=null,spinning=false,joinCart=false,me=null,cand=null,editUser=null;
+const D={products:[],sales:[],expenses:[],closings:[],shop:[],members:[],tasks:[],team:[],orders:[]},live={},names=Object.keys(D);
+let db=null,ready=false,cat='All',cart=[],pay='Cash',range=7,pick=null,editing=null,undo=null,timer,busy=false,member=null,reward=null,wheelFor=null,spinning=false,joinCart=false,me=null,cand=null,editUser=null,assets=null,kiosk=false,kexit=false,kstep='menu',kcat='All',kcart=[],kpay='',korder=null,slip=null,rejId=null,seen=null;
 const boss=()=>me?.role==='manager',mine=()=>me?.name||'';
-const conf=()=>({name:'Jugo',cur:'USD',extras:[],pts:10,goal:100,free:2,scope:'one',...(D.shop.find(x=>x.id==='settings')||{})});
+const conf=()=>({name:'Jugo',cur:'USD',extras:[],pts:10,goal:100,free:2,scope:'one',bank:'',counter:true,open:true,...(D.shop.find(x=>x.id==='settings')||{})});
 const money=n=>{try{return new Intl.NumberFormat(undefined,{style:'currency',currency:conf().cur}).format(n||0)}catch{return r2(n).toFixed(2)}};
 const dayOf=(d=new Date())=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
 const back=n=>{const d=new Date();d.setHours(12);d.setDate(d.getDate()-n);return d};
@@ -194,6 +219,7 @@ function note(t){$('note').textContent=t;$('note').hidden=!t;if(t){$('l-wait').t
 const hex=c=>/^#[0-9a-f]{6}$/i.test(c)?c:'#ff8a1f';
 const art=c=>`<svg class="art" viewBox="0 0 160 112" aria-hidden="true"><path d="M88 34L97 8 109 5" fill="none" stroke="var(--ink)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M58 26H102L95 101Q80 105 65 101Z" fill="var(--card)" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/><path d="M61.500 42H98.500L93 97Q80 100 67 97Z" fill="${hex(c)}"/></svg>`;
 
+const tile=p=>`<button class="drink" style="--c:${hex(p.color)}" data-pick="${esc(p.id)}" ${p.out?'disabled':''}><span class="pic">${art(p.color)}</span><span class="cap"><b>${esc(p.name)}</b><span class="ing">${esc(p.ing)}</span><span class="pr">${p.out?'Sold out':(p.sizes.length>1?'from ':'')+esc(money(Math.min(...p.sizes.map(s=>s.price))))}</span></span></button>`;
 const kp=a=>a.map(([l,v,s])=>`<div><span class="mute">${l}</span><b>${esc(v)}</b><span class="mute">${esc(s)}</span></div>`).join('');
 const isFree=(i,f)=>[...Array(f)].some((_,k)=>Math.floor(k*8/f)===i);
 function wheel(el){const f=conf().free;el.innerHTML=`<svg viewBox="-104 -104 208 208"><circle r="103" fill="#1b1a18"/>${[...Array(8)].map((_,i)=>{const w=isFree(i,f);return `<g transform="rotate(${i*45})"><path d="M0 0L-37.1-89.6A97 97 0 0 1 37.1-89.6Z" fill="${w?'#f2a33a':i%2?'#fff':'#e4e3dd'}" stroke="#1b1a18" stroke-width="1.5"/><text y="-64" text-anchor="middle" font-size="17" font-weight="700" fill="${'#1b1a18'}">${w?'FREE':'50%'}</text></g>`}).join('')}<circle r="13" fill="#1b1a18"/></svg>`}
@@ -208,7 +234,7 @@ function openWheel(m){if(spinning)return;wheelFor=m.id;$('w-t').textContent=`${m
 const none=t=>`<li class="mute">${t}</li>`;
 const cups=a=>a.reduce((t,s)=>t+s.items.reduce((q,i)=>q+i.qty,0),0);
 function ranks(a){const m={};a.forEach(s=>{const t=sum(s.items,i=>i.qty*i.price),k=t?s.total/t:1;s.items.forEach(i=>{const x=m[i.name]??={name:i.name,q:0,rev:0,gp:0};x.q+=i.qty;x.rev+=i.qty*i.price*k;x.gp+=i.qty*(i.price*k-i.cost)})});return Object.values(m)}
-const saleRow=s=>`<li><div class="${s.void?'void':''}"><b>${s.items.map(i=>`${+i.qty} ${esc(i.name)} (${esc(i.size)})`).join(', ')}</b><br><span class="mute">${esc(new Date(s.ts).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}, ${esc(s.pay)}${s.member&&mem(s.member)?', '+esc(mem(s.member).name):''}${s.by?', by '+esc(s.by):''}${s.disc?', prize '+esc(money(-s.disc)):''}</span></div><b class="${s.void?'void':''}">${esc(money(s.total))}</b>${boss()?`<button class="small" data-void="${esc(s.id)}">${s.void?'Restore':'Void'}</button>`:''}</li>`;
+const saleRow=s=>`<li><div class="${s.void?'void':''}"><b>${s.items.map(i=>`${+i.qty} ${esc(i.name)} (${esc(i.size)})`).join(', ')}</b><br><span class="mute">${esc(new Date(s.ts).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}, ${esc(s.pay)}${s.member&&mem(s.member)?', '+esc(mem(s.member).name):''}${s.order?', kiosk order '+(+s.order):''}${s.by?', by '+esc(s.by):''}${s.disc?', prize '+esc(money(-s.disc)):''}</span></div><b class="${s.void?'void':''}">${esc(money(s.total))}</b>${boss()?`<button class="small" data-void="${esc(s.id)}">${s.void?'Restore':'Void'}</button>`:''}</li>`;
 function bars(el,n){const days=[...Array(n)].map((_,i)=>dayOf(back(n-1-i))),v=days.map(d=>sum(ok().filter(s=>s.day===d),s=>s.total)),mx=Math.max(...v,1);
  el.className='bars'+(n>7?' many':'');el.innerHTML=days.map((d,i)=>`<div class="${i===n-1?'on':''}" title="${esc(nice(d)+': '+money(v[i]))}">${n<=7?`<span>${v[i]?esc(new Intl.NumberFormat(undefined,{notation:'compact',maximumFractionDigits:1}).format(v[i])):''}</span>`:''}<i style="height:${v[i]/mx*78}%"></i><span>${esc(nice(d,{weekday:'short'}))}</span></div>`).join('');return days}
 const line=c=>r2(c.price*c.qty),subTotal=()=>sum(cart,line);
@@ -233,7 +259,7 @@ function drawCards(){const P=[...D.products].sort((a,b)=>a.name.localeCompare(b.
  $('cats').innerHTML=P.length?cs.map(c=>`<button data-cat="${esc(c)}" aria-pressed="${c===cat}">${esc(c)}</button>`).join(''):'';
  const q=$('q').value.toLowerCase(),L=P.filter(p=>(cat==='All'||p.cat===cat)&&(p.name+' '+p.ing).toLowerCase().includes(q));
  const emp=`<div class="panel empty"><h2>Your menu is empty</h2><p class="mute">Start with 8 common juices at sample prices and change them, or add your own.</p><button class="btn" data-act="starter">Use the starter menu</button><button class="ghost" data-act="newdrink">Add my own drink</button></div>`;
- $('cards').innerHTML=!ready?'<div class="skel"></div>'.repeat(6):!P.length?(boss()?emp:'<p class="mute">No drinks yet. A manager can add them.</p>'):L.length?L.map(p=>`<button class="drink" style="--c:${hex(p.color)}" data-pick="${esc(p.id)}" ${p.out?'disabled':''}><span class="pic">${art(p.color)}</span><span class="cap"><b>${esc(p.name)}</b><span class="ing">${esc(p.ing)}</span><span class="pr">${p.out?'Sold out':(p.sizes.length>1?'from ':'')+esc(money(Math.min(...p.sizes.map(s=>s.price))))}</span></span></button>`).join(''):'<p class="mute">No drinks match that search.</p>';
+ $('cards').innerHTML=!ready?'<div class="skel"></div>'.repeat(6):!P.length?(boss()?emp:'<p class="mute">No drinks yet. A manager can add them.</p>'):L.length?L.map(tile).join(''):'<p class="mute">No drinks match that search.</p>';
  $('mlist').innerHTML=!ready?none('Loading…'):!P.length?(boss()?`<li>${emp.replace('panel ','')}</li>`:none('No drinks yet. A manager can add them.')):P.map(p=>`<li><span style="width:18px;height:18px;border-radius:50%;flex:none;background:${hex(p.color)}"></span><div><b>${esc(p.name)}</b>${p.out?' <span class="mute">(sold out)</span>':''}<br><span class="mute">${p.sizes.map(s=>esc(`${s.n} ${money(s.price)}`+(boss()?`, profit ${money(s.price-s.cost)}`:''))).join('<br>')}</span></div><button class="small" data-out="${esc(p.id)}">${p.out?'Back in stock':'Sold out'}</button>${boss()?`<button class="small" data-edit="${esc(p.id)}">Edit</button>`:''}</li>`).join('')}
 function draw(){const t=dayOf(),S=ok().filter(s=>s.day===t),E=D.expenses.filter(e=>e.day===t),rev=sum(S,s=>s.total),n=cups(S);
  document.querySelectorAll('[data-shop]').forEach(e=>e.textContent=conf().name);
@@ -259,15 +285,55 @@ function draw(){const t=dayOf(),S=ok().filter(s=>s.day===t),E=D.expenses.filter(
  const B={};A.forEach(s=>{const b=B[s.by||'Before logins']??={n:0,t:0};b.n++;b.t=r2(b.t+s.total)});
  $('rby').innerHTML=Object.entries(B).sort((a,b)=>b[1].t-a[1].t).map(([k,v])=>`<li><div><b>${esc(k)}</b><br><span class="mute">${v.n} ${v.n===1?'order':'orders'}</span></div><b>${esc(money(v.t))}</b></li>`).join('')||none('No sales in this period.');
  $('rexp').innerHTML=ce.map(([k,v])=>`<li><div><b>${esc(k)}</b><div class="meter"><i style="width:${v/ce[0][1]*100}%"></i></div></div><b>${esc(money(v))}</b></li>`).join('')||none('No expenses in this period.');
- drawCards();drawMembers();drawCart();drawTeam()}
+ drawCards();drawMembers();drawCart();drawTeam();drawOrders();drawKiosk()}
 
 function drawTasks(){const t=dayOf(),foc=document.activeElement?.dataset?.task,G=['Opening','During the day','Closing'];
  const L=D.tasks.filter(x=>x.rep==='daily'||!x.done||x.done===t).sort((a,b)=>a.ts-b.ts),dn=L.filter(x=>x.done===t).length;
  $('t-count').textContent=L.length?`${dn} of ${L.length} done`:'';$('t-meter').hidden=!L.length;$('t-meter').firstElementChild.style.width=(L.length?dn/L.length*100:0)+'%';
  $('tasks').innerHTML=!ready?'<p class="mute">Loading…</p>':!L.length?`<p class="mute" style="margin:10px 0">No tasks yet. Add your own below${boss()?', or start with a typical juice shop day.</p><button class="ghost" data-act="chores">Use a starter checklist</button>':'.</p>'}`:G.map(g=>{const X=L.filter(x=>x.when===g);return X.length?`<h3>${g}</h3>`+X.map(x=>`<div class="task"><label><input type="checkbox" data-task="${esc(x.id)}" ${x.done===t?'checked':''}><span><span class="${x.done===t?'d':''}">${esc(x.name)}</span>${x.done===t&&x.doneBy?` <span class="mute">${esc(x.doneBy)}</span>`:''}</span></label>${boss()?`<button data-deltask="${esc(x.id)}" aria-label="Delete task: ${esc(x.name)}">×</button>`:''}</div>`).join(''):''}).join('');
  if(foc)document.querySelector(`[data-task="${CSS.escape(foc)}"]`)?.focus();
- const N=[...D.members.filter(m=>club(m).pts>=conf().goal).map(m=>`<li><div><b>${esc(m.name)}</b> has earned a spin</div><button class="small" data-spin="${esc(m.id)}">Spin</button></li>`),...D.products.filter(p=>p.out).map(p=>`<li><div><b>${esc(p.name)}</b> is sold out</div><button class="small" data-out="${esc(p.id)}">Back in stock</button></li>`)];
+ const nw=D.orders.filter(o=>o.status==='waiting').length,N=[...(nw?[`<li><div><b>${nw} customer ${nw===1?'order needs':'orders need'}</b> a payment check</div><button class="small" data-act="goorders">Open</button></li>`]:[]),...D.members.filter(m=>club(m).pts>=conf().goal).map(m=>`<li><div><b>${esc(m.name)}</b> has earned a spin</div><button class="small" data-spin="${esc(m.id)}">Spin</button></li>`),...D.products.filter(p=>p.out).map(p=>`<li><div><b>${esc(p.name)}</b> is sold out</div><button class="small" data-out="${esc(p.id)}">Back in stock</button></li>`)];
  $('attn').hidden=!N.length;$('attnlist').innerHTML=N.slice(0,8).join('')}
+
+const oItems=o=>o.items.map(i=>`<li>${+i.qty} ${esc(i.name)} <span class="mute">(${esc([i.size,...(i.extras||[])].join(', '))})</span></li>`).join('');
+const slipURL=o=>/^[\w-]{8,64}$/.test(o.slip||'')?'/_blob/'+o.slip:!db&&/^blob:/.test(o.slip||'')?o.slip:'';
+const clock=t=>new Date(t).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});
+function drawOrders(){const t=dayOf(),O=[...D.orders].sort((a,b)=>a.ts-b.ts),by=k=>O.filter(o=>o.status===k);
+ const card=o=>{const u=slipURL(o),id=esc(o.id),dup=o.slipHash&&D.orders.find(x=>x.id!==o.id&&x.slipHash===o.slipHash);
+  const act=o.status==='waiting'?(o.pay==='Counter'?`<button class="btn" data-paid="Cash" data-id="${id}">Paid cash</button><button class="ghost" data-paid="Card" data-id="${id}">Paid card</button>`:boss()?`<button class="btn" data-paid="Transfer" data-id="${id}">Approve</button>`:'<span class="mute">Waiting for a manager to approve</span>')+(boss()?`<button class="small" data-reject="${id}">Reject</button>`:''):o.status==='preparing'?`<button class="btn" data-step="ready" data-id="${id}">Mark ready</button>`:`<button class="btn" data-step="collected" data-id="${id}">Collected</button>`;
+  return `<div class="ord"><div style="display:flex;justify-content:space-between;gap:10px"><b>Order ${+o.no}, ${esc(o.name)}</b><b>${esc(money(o.total))}</b></div><span class="mute">${o.day===t?'':esc(nice(o.day))+', '}${esc(clock(o.ts))}, ${o.pay==='Counter'?'paying at the counter':o.pay==='Transfer'?'bank transfer':esc(o.pay)}</span><ul>${oItems(o)}</ul>${o.status==='waiting'&&u?`<button class="slip" data-slip="${id}" aria-label="Open slip for order ${+o.no}"><img src="${esc(u)}" alt=""></button>`:''}${o.status==='waiting'&&dup?`<p class="warn">This same slip was also sent with order ${+dup.no}.</p>`:''}<div class="acts">${act}</div></div>`};
+ for(const[k,el,c,e]of[['waiting','ow','c-wait','No payments to check.'],['preparing','op','c-prep','Nothing to prepare.'],['ready','or','c-ready','Nothing waiting for pickup.']]){const X=by(k);$(el).innerHTML=X.map(card).join('')||`<p class="mute" style="margin-top:10px">${e}</p>`;$(c).textContent=X.length||''}
+ $('n-ord').textContent=by('waiting').length||'';$('o-setup').hidden=!ready||!!conf().bank.trim();
+ $('od').innerHTML=O.filter(o=>o.day===t&&['collected','rejected'].includes(o.status)).reverse().map(o=>`<li><div><b>Order ${+o.no}, ${esc(o.name)}</b><br><span class="mute">${o.status==='rejected'?'Rejected: '+esc(o.why):'Collected'}</span></div>${slipURL(o)?`<button class="small" data-slip="${esc(o.id)}">Slip</button>`:''}<b>${esc(money(o.total))}</b></li>`).join('')||none('No finished orders yet.');
+ if(ready){const W=by('waiting'),fresh=seen&&W.filter(o=>!seen.has(o.id+o.slip));if(me&&fresh?.length)toast(`New order ${+fresh[0].no} from ${fresh[0].name}`,()=>{location.hash='orders'},'View');seen=new Set(W.map(o=>o.id+o.slip))}}
+async function approve(id,how){const o=D.orders.find(x=>x.id===id);if(!o||o.status!=='waiting'||(how==='Transfer'?!boss():o.pay!=='Counter'))return;const d=new Date();
+ /* The sale id comes from the order id, so approving twice cannot count twice. */
+ if(!await save('sales',{id:'order-'+o.id,ts:d.getTime(),day:dayOf(d),items:o.items,total:o.total,cost:sum(o.items,i=>i.cost*i.qty),pay:how,by:mine(),order:o.no}))return;
+ if(await merge('orders',o.id,{status:'preparing',pay:how,okAt:d.getTime(),okBy:mine()}))toast(`Order ${o.no} is now preparing`)}
+
+const kTotal=()=>sum(kcart,line);
+function drawKiosk(){if(!kiosk)return;const c=conf(),P=[...D.products].sort((a,b)=>!!a.out-!!b.out||a.name.localeCompare(b.name));
+ const step=!c.open&&(kstep==='menu'||kstep==='pay')?'closed':kstep;for(const k of['closed','menu','pay','done','status'])$('k-'+k).hidden=k!==step;$('k-toggle').hidden=step==='status';
+ const cs=['All',...new Set(P.map(p=>p.cat).filter(Boolean))];if(!cs.includes(kcat))kcat='All';
+ $('kcats').innerHTML=cs.map(x=>`<button data-kcat="${esc(x)}" aria-pressed="${x===kcat}">${esc(x)}</button>`).join('');
+ $('kcards').innerHTML=!ready?'<div class="skel"></div>'.repeat(6):P.filter(p=>kcat==='All'||p.cat===kcat).map(tile).join('')||'<p class="mute">The menu is empty. Please ask our staff.</p>';
+ $('klines').innerHTML=kcart.map((l,i)=>`<li><div><b>${esc(l.name)}</b><br><span class="mute">${esc([l.size,...l.extras].join(', '))}<br>${esc(money(line(l)))}</span></div><div class="qty" style="flex:none"><button data-kdec="${i}" aria-label="Fewer ${esc(l.name)}">−</button><b>${l.qty}</b><button data-kinc="${i}" aria-label="More ${esc(l.name)}">+</button></div></li>`).join('')||none('Tap a drink to add it.');
+ const n=kcart.reduce((t,l)=>t+l.qty,0);$('ktot').textContent=$('kdue').textContent=money(kTotal());$('kgo').disabled=!n;$('kbag').className='btn'+(n?' show':'');$('kbag').textContent=`View order (${n}), ${money(kTotal())}`;
+ const can={Transfer:!!c.bank.trim()&&(!db||!!assets),Counter:c.counter};if(step==='pay'&&!can[kpay])kpay=can.Transfer?'Transfer':can.Counter?'Counter':'';
+ document.querySelectorAll('[data-kpay]').forEach(b=>{b.hidden=!can[b.dataset.kpay];b.setAttribute('aria-pressed',b.dataset.kpay===kpay)});$('ktransfer').hidden=kpay!=='Transfer';$('kbank').textContent=c.bank;
+ if(step==='pay'&&!kpay)$('k-err').textContent='No payment method is set up yet. Please ask our staff.';
+ const T=D.orders.filter(o=>o.day===dayOf()).sort((a,b)=>a.no-b.no);for(const[k,el]of[['waiting','ks-w'],['preparing','ks-p'],['ready','ks-r']])$(el).innerHTML=T.filter(o=>o.status===k).map(o=>`<button data-ktrack="${esc(o.id)}">${+o.no}</button>`).join('')||'<span class="mute">None</span>';
+ const o=D.orders.find(x=>x.id===korder);$('kagain').hidden=!(o?.status==='rejected'&&o.slip);if(!o){$('kreceipt').innerHTML='<p>Loading your order…</p>';return}
+ const at={waiting:1,preparing:2,ready:3,collected:3}[o.status]||0,paid=at>1,msg={waiting:o.pay==='Counter'?'Please pay at the counter':'We’re checking your payment',preparing:'Your order is being prepared',ready:'Your order is ready to collect',collected:'Collected. Enjoy!',rejected:'We couldn’t confirm your payment'}[o.status];
+ $('kreceipt').innerHTML=`<div><span class="mute">Order number</span><div class="kno">${+o.no}</div></div><h1>${msg}</h1>${o.status==='rejected'?`<p class="warn">${esc(o.why)}.</p>`:`<div class="steps"><span class="${at>0?'on':''}">Payment check</span><span class="${at>1?'on':''}">Preparing</span><span class="${at>2?'on':''}">Ready</span></div>`}<div><h2>${paid?'Receipt':'Your order'}</h2><ul class="list">${o.items.map(i=>`<li><div>${+i.qty} ${esc(i.name)}<br><span class="mute">${esc([i.size,...(i.extras||[])].join(', '))}</span></div><b>${esc(money(line(i)))}</b></li>`).join('')}</ul><div class="total"><span>${paid?'Paid':'Total'}</span><b>${esc(money(o.total))}</b></div>${paid?`<p class="mute">${esc(c.name)}, ${esc(nice(o.day))}. Paid by ${esc(o.pay.toLowerCase())}, confirmed at ${esc(clock(o.okAt))}.</p>`:'<p class="mute">Your receipt appears here once the payment is confirmed.</p>'}</div>`}
+function kreset(){kcart=[];korder=null;slip=null;kstep='menu';kcat='All';kpay='';$('kform').reset();$('kagain').reset();$('kprev').hidden=true;$('k-err').textContent=$('k-err2').textContent='';kept('jugo-korder',null);if($('pick').open)$('pick').close();drawKiosk()}
+function openKiosk(){if(spinning)return;if(!D.team.some(x=>x.role==='manager'))return gate();lock();kiosk=true;kexit=false;kept('jugo-kiosk','1');if(location.hash!=='#order')location.hash='order';kreset();gate();scrollTo(0,0)}
+/* Shrinking to a JPEG also strips location data from the customer's photo. */
+async function readSlip(f){if(!f)return null;if(f.size>25e6)throw Error('That file is too large. Use a screenshot.');const url=URL.createObjectURL(f),im=new Image();im.src=url;
+ try{await im.decode()}catch{URL.revokeObjectURL(url);throw Error('That file can’t be opened. Use a photo or a screenshot.')}
+ const k=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight)),cv=document.createElement('canvas');cv.width=Math.max(1,Math.round(im.naturalWidth*k));cv.height=Math.max(1,Math.round(im.naturalHeight*k));const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);g.drawImage(im,0,0,cv.width,cv.height);URL.revokeObjectURL(url);
+ const blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',.82));if(!blob)throw Error('That file can’t be opened. Use a photo or a screenshot.');return{blob,url:URL.createObjectURL(blob),hash:b64(await crypto.subtle.digest('SHA-256',await f.arrayBuffer())),id:''}}
+async function sendSlip(x){if(x.id)return x.id;if(!db)return x.id=x.url;try{return x.id=(await assets.upload(x.blob,{type:'image/jpeg'})).id}catch(e){throw Error(e.code==='quota_or_state'?'Slip storage is full. Please ask our staff.':'The slip didn’t upload. Please try again.')}}
 
 /* Till PINs: they separate roles on a shared device. They are not account security. */
 const b64=u=>btoa(String.fromCharCode(...new Uint8Array(u)));
@@ -275,13 +341,13 @@ async function hashPin(pin,salt){const k=await crypto.subtle.importKey('raw',new
 const newPin=async pin=>{const salt=b64(crypto.getRandomValues(new Uint8Array(16)));return{salt,hash:await hashPin(pin,salt)}};
 const kept=(k,v)=>{try{if(v===undefined)return sessionStorage.getItem(k);v===null?sessionStorage.removeItem(k):sessionStorage.setItem(k,v)}catch{return null}};
 const tries={};
-function gate(){if(!ready)return;const T=D.team;
+function gate(){if(!ready)return;const T=D.team,kon=kiosk&&!kexit&&T.some(x=>x.role==='manager');$('kiosk').hidden=!kon;$('l-kiosk').hidden=!kiosk;if(kon){$('app').hidden=$('lock').hidden=true;return}
  if(me){const now=T.find(x=>x.id===me.id);if(!now)return lock();if(now!==me){me=now;draw()}}
- else{const id=kept('jugo-user'),u=T.find(x=>x.id===id);if(u){me=u;draw();route()}}
+ else if(!kiosk){const id=kept('jugo-user'),u=T.find(x=>x.id===id);if(u){me=u;draw();route()}}
  $('app').hidden=!me;$('lock').hidden=!!me;if(me)return;
  $('l-wait').hidden=!!db;$('l-first').hidden=T.some(x=>x.role==='manager');$('l-who').hidden=!$('l-first').hidden||!!cand;$('l-pin').hidden=!cand;
  $('people').innerHTML=[...T].sort((a,b)=>a.name.localeCompare(b.name)).map(u=>`<button data-login="${esc(u.id)}">${esc(u.name)}<span class="mute">${u.role==='manager'?'Manager':'Sales'}</span></button>`).join('')}
-function enter(u){me=u;cand=null;kept('jugo-user',u.id);$('pin').value='';active=Date.now();draw();gate();route()}
+function enter(u){if(kiosk){kiosk=kexit=false;kept('jugo-kiosk',null);kreset();location.hash='orders'}me=u;cand=null;kept('jugo-user',u.id);$('pin').value='';active=Date.now();draw();gate();route()}
 function lock(){if(spinning)return;document.querySelectorAll('dialog[open]').forEach(d=>d.close());$('toast').hidden=true;undo=null;me=cand=null;editUser=null;kept('jugo-user',null);draw();gate()}
 async function tryPin(){const u=cand,p=$('pin').value;if(!u||p.length<4)return;const x=tries[u.id]??={n:0,until:0};
  if(Date.now()<x.until){$('pin').value='';$('l-err').textContent=`Too many tries. Wait ${Math.ceil((x.until-Date.now())/1000)} seconds.`;return}
@@ -292,9 +358,9 @@ function drawTeam(){$('teamlist').innerHTML=D.team.map(u=>`<li><div><b>${esc(u.n
 const lastBoss=u=>u.role==='manager'&&D.team.filter(x=>x.role==='manager').length<2;
 function resetTeam(u=null){editUser=u;$('teamform').reset();$('tf-t').textContent=u?`Edit ${u.name}`:'Add someone';$('u-name').value=u?.name||'';$('u-role').value=u?.role||'sales';$('u-pin').placeholder=u?'Leave blank to keep':'';$('u-err').textContent=''}
 let active=Date.now(),shown=dayOf();for(const e of['pointerdown','keydown'])addEventListener(e,()=>active=Date.now(),true);
-setInterval(()=>{if(me&&Date.now()-active>6e5)lock();if(dayOf()!==shown){shown=dayOf();draw()}},15000);
+setInterval(()=>{if(me&&Date.now()-active>6e5)lock();if(kiosk&&Date.now()-active>3e5){if(kexit){kexit=false;cand=null;gate()}if(kstep!=='menu'||kcart.length)kreset();active=Date.now()}if(dayOf()!==shown){shown=dayOf();draw()}},15000);
 
-function route(){let v=['today','sell','costs','menu','members','reports'].includes(location.hash.slice(1))?location.hash.slice(1):'today';if(!boss()&&(v==='costs'||v==='reports'))v='today';
+function route(){if(kiosk)return;if(location.hash==='#order'&&ready)return openKiosk();let v=['today','sell','orders','costs','menu','members','reports'].includes(location.hash.slice(1))?location.hash.slice(1):'today';if(!boss()&&(v==='costs'||v==='reports'))v='today';
  document.querySelectorAll('main>section').forEach(s=>s.hidden=s.id!=='v-'+v);document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));scrollTo(0,0)}
 function drawPick(){const p=pick.p,s=p.sizes[pick.s],X=conf().extras;$('p-name').textContent=p.name;$('p-ing').textContent=p.ing;$('p-q').textContent=pick.q;
  $('p-sizes').innerHTML=p.sizes.map((z,i)=>`<button data-size="${i}" aria-pressed="${i===pick.s}">${esc(z.n)} ${esc(money(z.price))}</button>`).join('');
@@ -305,15 +371,17 @@ function openEdit(p){if(!ready)return;editing=p;$('m-t').textContent=p?'Edit dri
 
 const A={
  account(){$('a-t').textContent=mine();$('a-role').textContent=boss()?'Manager':'Sales staff';$('account').showModal()},lock(){lock()},backlock(){cand=null;$('l-err').textContent='';$('pin').value='';gate()},
+kiosk(){openKiosk()},goorders(){location.hash='orders'},kexit(){kexit=true;cand=null;gate()},kback(){kexit=false;cand=null;gate()},
+ kpay(){if(!kcart.length)return;kstep='pay';$('k-err').textContent='';drawKiosk();scrollTo(0,0)},kmenu(){kstep='menu';drawKiosk();scrollTo(0,0)},kstatus(){kstep='status';drawKiosk();scrollTo(0,0)},kbag(){$('kcart').scrollIntoView({block:'start'})},knew(){kreset();scrollTo(0,0)},
  team(){if(!boss())return;$('account').close();resetTeam();$('teambox').showModal()},teamreset(){resetTeam()},
  async chores(e){e.disabled=true;const t=Date.now();for(const[i,[name,when]]of chores.entries())if(!await save('tasks',{id:'chore-'+i,name,when,rep:'daily',ts:t+i,done:''}))return draw()},
- settings(){if(!ready||!boss())return;$('account').close();const c=conf();$('s-name').value=c.name;$('s-cur').innerHTML=(Intl.supportedValuesOf?.('currency')||['USD','EUR','GBP','MXN','DOP','COP','MYR','INR','LKR']).map(k=>`<option ${k===c.cur?'selected':''}>${k}</option>`).join('');$('s-ex').value=c.extras.map(x=>`${x.n}, ${x.p}, ${x.c}`).join('\n');$('s-pts').value=c.pts;$('s-goal').value=c.goal;$('s-free').value=c.free;$('s-scope').value=c.scope;$('s-err').textContent='';$('setup').showModal()},
+ settings(){if(!ready||!boss())return;$('account').close();const c=conf();$('s-name').value=c.name;$('s-cur').innerHTML=(Intl.supportedValuesOf?.('currency')||['USD','EUR','GBP','MXN','DOP','COP','MYR','INR','LKR']).map(k=>`<option ${k===c.cur?'selected':''}>${k}</option>`).join('');$('s-ex').value=c.extras.map(x=>`${x.n}, ${x.p}, ${x.c}`).join('\n');$('s-pts').value=c.pts;$('s-goal').value=c.goal;$('s-free').value=c.free;$('s-scope').value=c.scope;$('s-bank').value=c.bank;$('s-counter').checked=c.counter;$('s-open').checked=c.open;$('s-err').textContent='';$('setup').showModal()},
  gocosts(){location.hash='costs';setTimeout(()=>$('e-name').focus(),50)},clear(){if(!cart.length)return;const o=[cart,member,reward];cart=[];member=reward=null;drawCart();toast('Order cleared',()=>{[cart,member,reward]=o;drawCart()})},
  bag(){$('cart').scrollIntoView({block:'start'})},close(){if(spinning)return;document.querySelectorAll('dialog[open]').forEach(d=>d.close())},
  newdrink(){if(boss())openEdit(null)},undo(){$('toast').hidden=true;undo?.()},
  pminus(){pick.q=Math.max(1,pick.q-1);drawPick()},pplus(){pick.q++;drawPick()},
- padd(){const X=conf().extras,s=pick.p.sizes[pick.s],xs=pick.x.map(i=>X[i]).filter(Boolean),l={pid:pick.p.id,name:pick.p.name,size:s.n,extras:xs.map(x=>x.n),price:r2(s.price+sum(xs,x=>x.p)),cost:r2(s.cost+sum(xs,x=>x.c)),qty:pick.q};
-  const m=cart.find(c=>c.pid===l.pid&&c.size===l.size&&c.price===l.price&&c.extras.join()===l.extras.join());m?m.qty+=l.qty:cart.push(l);$('pick').close();drawCart()},
+ padd(){const X=conf().extras,cart_=kiosk?kcart:cart,s=pick.p.sizes[pick.s],xs=pick.x.map(i=>X[i]).filter(Boolean),l={pid:pick.p.id,name:pick.p.name,size:s.n,extras:xs.map(x=>x.n),price:r2(s.price+sum(xs,x=>x.p)),cost:r2(s.cost+sum(xs,x=>x.c)),qty:pick.q};
+  const m=cart_.find(c=>c.pid===l.pid&&c.size===l.size&&c.price===l.price&&c.extras.join()===l.extras.join());m?m.qty+=l.qty:cart_.push(l);$('pick').close();kiosk?drawKiosk():drawCart()},
  async charge(){if(busy||!cart.length)return;busy=true;drawCart();const g=$('got').value,d=new Date(),t=cartTotal(),m=mem(member),w=prize(),pts=m&&t>0?conf().pts:0,s={id:uid(),ts:d.getTime(),day:dayOf(d),items:cart.map(({pid,...c})=>c),total:t,by:mine(),cost:sum(cart,c=>c.cost*c.qty),pay,...(m?{member:m.id,pts}:{}),...(w?{reward:w.id,disc:discount()}:{})};
   const good=await save('sales',s);if(good){const saved=pay==='Cash'&&g!==''?`Sale saved. Change ${money(r2(g-t))}`:`Sale saved, ${money(t)}`;cart=[];member=reward=null;$('got').value='';
    const ok2=!m||await merge('members',m.id,{earned:{[s.id]:pts},...(w?{spins:{[w.id]:{used:s.id}}}:{})}),now=m&&mem(m.id);
@@ -333,7 +401,13 @@ const A={
  async csv(){const f=dayOf(back(range-1)),q=v=>`"${String(v).replace(/^[=+@-]/,"'$&").replace(/"/g,'""')}"`,t=['Date,Drinks,Payment,Total,Cup cost,Status',...D.sales.filter(s=>s.day>=f).map(s=>[s.day,q(s.items.map(i=>`${i.qty} ${i.name} ${i.size}`).join('; ')),s.pay,s.total,s.cost,s.void?'Void':'Sold'].join())].join('\n');try{await navigator.clipboard.writeText(t);toast('Copied. Paste it into a spreadsheet')}catch{toast('Your browser blocked copying')}}
 };
 document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,f=(c,i)=>D[c].find(x=>x.id===i);
- if(!me&&!d.act&&!d.login&&!d.key)return;if((d.void||d.dele||d.edit||d.delm||d.deltask||d.user||d.deluser)&&!boss())return;
+ if(d.kcat){kcat=d.kcat;return drawKiosk()}if(d.kpay){kpay=d.kpay;$('k-err').textContent='';return drawKiosk()}if(d.kinc){kcart[d.kinc].qty++;return drawKiosk()}if(d.kdec){if(--kcart[d.kdec].qty<1)kcart.splice(d.kdec,1);return drawKiosk()}
+ if(d.ktrack){korder=d.ktrack;kstep='done';drawKiosk();return scrollTo(0,0)}
+ if(!me&&!d.act&&!d.login&&!d.key&&!(kiosk&&(d.pick||d.size||d.ex)))return;
+ if(d.paid){b.disabled=true;await approve(d.id,d.paid);b.disabled=false;return}
+ if(d.step){b.disabled=true;await merge('orders',d.id,{status:d.step});b.disabled=false;return}
+ if(d.slip){$('slipbig').src=slipURL(f('orders',d.slip));$('slipbox').showModal();return}
+ if(d.reject){if(boss()){rejId=d.reject;$('rejbox').showModal()}return}if((d.void||d.dele||d.edit||d.delm||d.deltask||d.user||d.deluser)&&!boss())return;
  if(d.login){cand=f('team',d.login);$('l-name').textContent=cand.name;$('l-err').textContent='';gate();$('pin').focus();return}
  if(d.key){const p=$('pin');if(p.disabled)return;p.value=d.key==='⌫'?p.value.slice(0,-1):(p.value+d.key).slice(0,4);tryPin();return}
  if(d.user){resetTeam(f('team',d.user));$('u-name').focus();return}
@@ -351,6 +425,14 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
 const submit=(id,fn)=>$(id).addEventListener('submit',async e=>{e.preventDefault();if(!ready)return toast('Your shop is still opening');const b=e.target.querySelector('.btn');if(b.disabled)return;b.disabled=true;try{await fn()}finally{b.disabled=false}});
 $('pin').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'');$('l-err').textContent='';tryPin()});
 document.addEventListener('change',async e=>{const id=e.target.dataset?.task;if(!id)return;const on=e.target.checked;if(!await merge('tasks',id,{done:on?dayOf():'',doneBy:on?mine():''}))draw()});
+$('k-slip').addEventListener('change',async e=>{slip=null;$('kprev').hidden=true;$('k-err').textContent='';try{slip=await readSlip(e.target.files[0]);if(slip){$('kprev').src=slip.url;$('kprev').hidden=false}}catch(x){$('k-err').textContent=x.message;e.target.value=''}});
+submit('kform',async()=>{const err=t=>$('k-err').textContent=t,name=$('k-name').value.trim();err('');if(!kcart.length)return A.kmenu();if(!name)return err('Please enter your name.');if(!kpay)return err('Please choose how to pay.');
+ const gone=kcart.find(l=>{const p=D.products.find(x=>x.id===l.pid);return!p||p.out});if(gone)return err(`Sorry, ${gone.name} just sold out. Go back and remove it.`);
+ if(kpay==='Transfer'&&!slip)return err('Please add your transfer slip.');
+ try{const id=kpay==='Transfer'?await sendSlip(slip):'',d=new Date(),day=dayOf(d),no=Math.max(0,...D.orders.filter(o=>o.day===day).map(o=>+o.no||0))+1,o={id:uid(),ts:d.getTime(),day,no,name,items:kcart,total:kTotal(),pay:kpay,slip:id,slipHash:id?slip.hash:'',status:'waiting'};
+  if(!await save('orders',o))return err('Your order was not sent. Please try again.');kreset();korder=o.id;kstep='done';kept('jugo-korder',o.id);drawKiosk();scrollTo(0,0)}catch(x){err(x.message)}});
+submit('kagain',async()=>{const o=D.orders.find(x=>x.id===korder);if(o?.status!=='rejected')return;try{const x=await readSlip($('k-slip2').files[0]);if(!x)return;const id=await sendSlip(x);if(await merge('orders',o.id,{slip:id,slipHash:x.hash,status:'waiting',why:''})){$('kagain').reset();$('k-err2').textContent=''}}catch(x){$('k-err2').textContent=x.message}});
+submit('rejform',async()=>{if(boss()&&await merge('orders',rejId,{status:'rejected',why:$('rj-why').value})){$('rejbox').close();toast('Order rejected. The customer can send a new slip')}});
 submit('taskform',async()=>{const name=$('t-name').value.trim();if(name&&await save('tasks',{id:uid(),name,when:$('t-when').value,rep:$('t-rep').value,ts:Date.now(),done:''}))$('t-name').value=''});
 submit('firstform',async()=>{const p=$('o-pin').value,name=$('o-name').value.trim();if(!name||p!==$('o-pin2').value){$('o-err').textContent=name?'The two PINs don’t match.':'Enter your name.';return}
  const u={id:uid(),name,role:'manager',...await newPin(p),ts:Date.now()};if(await save('team',u)){$('firstform').reset();enter(u)}else $('o-err').textContent='That was not saved. Try again.'});
@@ -367,18 +449,20 @@ submit('jform',async()=>{const name=$('j-name').value.trim(),tel=$('j-tel').valu
  const m={id:uid(),name,tel,joined:Date.now(),earned:{},spins:{}};if(await save('members',m)){$('joinbox').close();$('jform').reset();if(joinCart){member=m.id;reward=null;drawCart()}toast(`Welcome, ${name}!`)}});
 $('mq').addEventListener('input',drawMembers);$('fq').addEventListener('input',drawFind);$('spin').addEventListener('cancel',e=>{if(spinning)e.preventDefault()});
 submit('sform',async()=>{const extras=[];for(const l of $('s-ex').value.split('\n').filter(l=>l.trim())){const[n,p,c='0']=l.split(',').map(s=>s.trim());if(!n||!p||!(+p>=0)||!(+c>=0)){$('s-err').textContent=`Check this line: ${l}`;return}extras.push({n,p:r2(p),c:r2(c)})}
- if(await save('shop',{id:'settings',name:$('s-name').value.trim(),cur:$('s-cur').value,extras,pts:Math.round($('s-pts').value),goal:Math.round($('s-goal').value),free:+$('s-free').value,scope:$('s-scope').value})){$('setup').close();toast('Shop setup saved')}});
+ if(await save('shop',{id:'settings',name:$('s-name').value.trim(),cur:$('s-cur').value,extras,pts:Math.round($('s-pts').value),goal:Math.round($('s-goal').value),free:+$('s-free').value,scope:$('s-scope').value,bank:$('s-bank').value.trim(),counter:$('s-counter').checked,open:$('s-open').checked})){$('setup').close();toast('Shop setup saved')}});
 $('q').addEventListener('input',drawCards);$('got').addEventListener('input',drawCart);['d-float','d-count'].forEach(i=>$(i).addEventListener('input',drawer));
 addEventListener('hashchange',route);
 
-const keep=['got','e-name','e-amt','e-cat','e-day','e-pay','d-float','d-count','t-name'];
-async function start(st){if(st?.cart){cart=st.cart;member=st.member||null;reward=st.reward||null;pay=st.pay||'Cash';keep.forEach(i=>{if(st.f?.[i])$(i).value=st.f[i]})}
+const keep=['got','e-name','e-amt','e-cat','e-day','e-pay','d-float','d-count','t-name','k-name'];
+async function start(st){if(st?.cart){cart=st.cart;kcart=st.kcart||[];kstep=st.kstep||'menu';kpay=st.kpay||'';member=st.member||null;reward=st.reward||null;pay=st.pay||'Cash';keep.forEach(i=>{if(st.f?.[i])$(i).value=st.f[i]})}
+ if(location.hash==='#order'||kept('jugo-kiosk')==='1'){kiosk=true;kept('jugo-kiosk','1');kept('jugo-user',null);if(korder=kept('jugo-korder'))kstep='done'}
  route();draw();const slow=setTimeout(()=>note('Your shop data can’t be reached yet. Still trying.'),10000);
  try{db=window.claude?.use?await claude.use('db'):null}catch{db=null}
  if(!db){clearTimeout(slow);ready=true;note('Practice mode: saving is not available here, so anything you enter disappears when you leave.');draw();gate();return}
- for(const c of names){const q=c==='sales'||c==='expenses'||c==='closings'?db.collection(c).orderBy('ts','desc').limit(1000):db.collection(c);
+ claude.use('assets').then(a=>{assets=a;drawKiosk()},()=>{});
+ for(const c of names){const q=c==='orders'?db.collection(c).orderBy('ts','desc').limit(500):c==='sales'||c==='expenses'||c==='closings'?db.collection(c).orderBy('ts','desc').limit(1000):db.collection(c);
   q.onSnapshot(s=>{D[c]=s.docs.map(d=>({...d.data(),id:d.id}));if(!s.metadata.fromCache)live[c]=1;if(!ready&&names.every(n=>live[n])){ready=true;clearTimeout(slow);note('')}draw();gate()},
   ()=>{clearTimeout(slow);ready=false;note('The connection to your shop data was lost. Reload the page to carry on.');draw()})}}
-window.claude?.hot?.snapshot?.(()=>({cart,member,reward,pay,f:Object.fromEntries(keep.map(i=>[i,$(i).value]))}));
+window.claude?.hot?.snapshot?.(()=>({cart,kcart,kstep,kpay,member,reward,pay,f:Object.fromEntries(keep.map(i=>[i,$(i).value]))}));
 const hot=window.claude?.hot;hot?.ready?hot.ready(start):start(hot?.data??{});
 }</script></body></html>
