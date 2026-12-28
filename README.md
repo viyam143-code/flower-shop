@@ -1,7 +1,14 @@
 # Flower shop manager
 
-One-page app for running the shop: sales, customer kiosk, members and points, invoices, GST, costs and reports.
+Website for running the shop: customer ordering, sales, members and points, invoices, GST, costs and reports.
 
-Everything is in `index.html`; there is no build step.
+- Customers: the main page
+- Staff and managers: the same address ending in `#staff`
 
-**Not ready to host yet.** The app currently saves its data through claude.ai. Opened anywhere else it runs in practice mode, and nothing entered is kept. It needs its own database and secure staff logins before going live.
+## Files
+- `index.html`: the app (no build step)
+- `cloud.js`: connects the app to Supabase. The two values in it are public by design.
+- `supabase/setup.sql`: database, access rules and customer functions. Run it in the Supabase SQL Editor; it is safe to run again.
+- `vendor/supabase.js`: supabase-js 2.121.0 (MIT licence)
+
+Never put a Supabase secret or service_role key in this repository.
